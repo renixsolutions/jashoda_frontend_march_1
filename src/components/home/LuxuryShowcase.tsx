@@ -48,11 +48,15 @@ export default function LuxuryShowcase() {
     return (
         <section className="py-8 bg-white overflow-hidden">
             <div className="container mx-auto px-4 mb-10 text-center">
-                <div className="mb-6">
-                    <h2 className="text-3xl md:text-5xl font-serif text-[#702540] mb-3 uppercase tracking-[0.2em]">
-                        Luxury Collection
+                <div className="mb-6 space-y-4">
+                    <p className="text-[#8B5E3C] uppercase tracking-[0.2em] text-xs md:text-sm font-semibold">
+                        The Pinnacle of Craftsmanship
+                    </p>
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#09090B] leading-tight">
+                        {"Luxury Collection".split(' ').map((word, i, arr) => (
+                            i === arr.length - 1 ? <span key={i} className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#C8A165] to-[#8C6D3D] font-light pl-2">{word}</span> : word + ' '
+                        ))}
                     </h2>
-                    <div className="w-32 h-0.5 bg-[#702540] mx-auto opacity-30"></div>
                 </div>
 
                 {/* Navigation Buttons - Centered */}

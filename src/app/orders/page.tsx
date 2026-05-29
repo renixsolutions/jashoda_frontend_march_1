@@ -210,10 +210,18 @@ export default function OrdersPage() {
                                                     </div>
                                                 </div>
                                                 <div className="flex flex-col gap-3 shrink-0 sm:w-40">
-                                                    <Button className="w-full py-2 text-sm font-medium bg-white border border-[#1E2856] text-[#1E2856] hover:bg-[#1E2856] hover:text-white rounded-lg transition-colors duration-300">
-                                                        Track Package
-                                                    </Button>
-                                                    <Button className="w-full py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-gray-900 rounded-lg transition-colors duration-300 shadow-sm">
+                                                    <Link href={`/orders/${order.id}`} className="w-full block">
+                                                        <Button className="w-full py-2 text-sm font-medium bg-white border border-[#1E2856] text-[#1E2856] hover:bg-[#1E2856] hover:text-white rounded-lg transition-colors duration-300">
+                                                            Track Package
+                                                        </Button>
+                                                    </Link>
+                                                    <Button 
+                                                        onClick={() => {
+                                                            const text = encodeURIComponent(`Hello Jashoda Support, I have a question regarding my Order #${order.id} for item "${item.name || 'Jewellery Item'}". Please assist me.`);
+                                                            window.open(`https://wa.me/919098567944?text=${text}`, '_blank');
+                                                        }}
+                                                        className="w-full py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-gray-900 rounded-lg transition-colors duration-300 shadow-sm"
+                                                    >
                                                         Ask Question
                                                     </Button>
                                                 </div>

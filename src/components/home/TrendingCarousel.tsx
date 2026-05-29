@@ -66,12 +66,16 @@ export default function TrendingCarousel() {
     };
 
     return (
-        <section className="py-24 bg-[#fcf8f5] overflow-hidden">
+        <section className="py-12 bg-[#fcf8f5] overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 md:px-8 relative">
                 <div className="flex justify-between items-end mb-12">
                     <div>
-                        <h2 className="text-3xl md:text-5xl font-serif text-[#832729] mb-4 italic">Trending Now</h2>
-                        <p className="text-[#832729]/70 max-w-md">Our most loved pieces, curated just for you.</p>
+                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#09090B] mb-4 leading-tight">
+                            {"Trending Now".split(' ').map((word, i, arr) => (
+                                i === arr.length - 1 ? <span key={i} className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#C8A165] to-[#8C6D3D] font-light pl-2">{word}</span> : word + ' '
+                            ))}
+                        </h2>
+                        <p className="text-[#09090B]/60 max-w-md font-light leading-relaxed tracking-wider text-sm border-l border-[#C8A165]/50 pl-4">Our most loved pieces, curated just for you.</p>
                     </div>
 
                     <div className="flex gap-2">
@@ -86,11 +90,14 @@ export default function TrendingCarousel() {
 
                 <div
                     ref={containerRef}
-                    className="flex gap-6 overflow-x-auto pb-12 snap-x snap-mandatory scrollbar-hide px-4 -mx-4 md:px-0 md:mx-0"
+                    className="flex gap-4 md:gap-5 xl:gap-6 overflow-x-auto pb-12 snap-x snap-mandatory scrollbar-hide px-4 -mx-4 md:px-0 md:mx-0"
                     style={{ scrollbarWidth: "none" }}
                 >
                     {products.map((product) => (
-                        <div key={product.id} className="snap-center min-w-[280px] md:min-w-[320px]">
+                        <div 
+                            key={product.id} 
+                            className="snap-center w-[calc((100%-16px)/2)] sm:w-[calc((100%-2*16px)/3)] md:w-[calc((100%-3*20px)/4)] lg:w-[calc((100%-4*20px)/5)] xl:w-[calc((100%-5*24px)/6)] min-w-[140px] sm:min-w-[160px] md:min-w-[180px] xl:min-w-[160px] flex-shrink-0"
+                        >
                             <ProductCard product={product as any} variant="light" />
                         </div>
                     ))}

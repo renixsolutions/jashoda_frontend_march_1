@@ -37,6 +37,9 @@ export default function Navbar() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
+    const isTransparentPage = pathname === '/';
+    const isNavbarTransparent = isTransparentPage && !scrolled;
+
     const [suggestions, setSuggestions] = useState<Product[]>([]);
     const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -277,16 +280,18 @@ export default function Navbar() {
                 animate={hidden ? "hidden" : "visible"}
                 transition={{ duration: 0.35, ease: "easeInOut" }}
                 className={cn(
-                    "fixed top-0 left-0 right-0 z-50 flex flex-col transition-all duration-300",
-                    scrolled ? "bg-white shadow-md text-charcoal" : "bg-white/95 backdrop-blur-md text-charcoal"
+                    "fixed top-0 left-0 right-0 z-50 flex flex-col transition-all duration-300 border-b",
+                    isNavbarTransparent 
+                        ? "bg-black/10 backdrop-blur-md border-white/5 text-white rounded-b-none" 
+                        : "bg-white/95 backdrop-blur-md shadow-lg border-gray-100 text-charcoal rounded-b-3xl"
                 )}
             >
                 {/* TOP ROW: Logo, Search, Icons */}
-                <div className="container mx-auto px-4 lg:px-6 min-h-[44px] lg:min-h-[52px] flex items-center justify-between border-b border-gray-100 py-0.5">
+                <div className="w-full px-6 md:px-12 xl:px-16 min-h-[48px] lg:min-h-[56px] flex items-center justify-between border-b border-gray-100/10 py-1">
                     {/* Mobile Menu Trigger & Mobile Logo */}
                     <div className="flex md:hidden items-center gap-4">
                         <button onClick={() => setIsMobileMenuOpen(true)}>
-                            <Menu className="w-6 h-6 text-charcoal" />
+                            <Menu className={cn("w-6 h-6", isNavbarTransparent ? "text-white" : "text-charcoal")} />
                         </button>
                         <Link href="/" className="flex-shrink-0">
                             <img
@@ -296,6 +301,9 @@ export default function Navbar() {
                                     "w-auto object-contain transition-all duration-300",
                                     scrolled ? "h-8" : "h-12"
                                 )}
+                                style={{
+                                    filter: isNavbarTransparent ? "brightness(0) invert(1)" : "none"
+                                }}
                             />
                         </Link>
                     </div>
@@ -310,6 +318,9 @@ export default function Navbar() {
                                     "w-auto object-contain transition-all duration-300",
                                     scrolled ? "max-h-[32px]" : "max-h-[48px]"
                                 )}
+                                style={{
+                                    filter: isNavbarTransparent ? "brightness(0) invert(1)" : "none"
+                                }}
                             />
                         </Link>
                     </div>
@@ -324,18 +335,22 @@ export default function Navbar() {
                                 onKeyDown={handleSearch}
                                 placeholder={isListening ? "Listening... Speak now" : "Search for diamond jewellery"}
                                 className={cn(
-                                    "w-full bg-gray-50 border border-gray-200 rounded-full py-1 px-12 text-xs focus:outline-none focus:border-luxury-pink focus:ring-1 focus:ring-luxury-pink transition-all placeholder:text-gray-400",
-                                    isListening && "border-luxury-pink ring-1 ring-luxury-pink shadow-[0_0_10px_rgba(240,79,105,0.2)]"
+                                    "w-full rounded-full py-1.5 px-12 text-xs focus:outline-none transition-all placeholder:text-gray-400/85",
+                                    isNavbarTransparent 
+                                        ? "bg-white/10 border border-white/15 text-white focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059]" 
+                                        : "bg-gray-50 border border-gray-200 text-charcoal focus:border-luxury-pink focus:ring-1 focus:ring-luxury-pink"
                                 )}
                             />
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-luxury-pink transition-colors" />
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3 text-gray-400">
-                                <Camera className="w-4 h-4 hover:text-luxury-pink cursor-pointer transition-colors" />
+                            <Search className={cn("absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors", isNavbarTransparent ? "text-white/60 group-focus-within:text-[#C5A059]" : "text-gray-400 group-focus-within:text-luxury-pink")} />
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                                <Camera className={cn("w-4 h-4 cursor-pointer transition-colors", isNavbarTransparent ? "text-white/60 hover:text-[#C5A059]" : "text-gray-400 hover:text-luxury-pink")} />
                                 <Mic
                                     onClick={startVoiceSearch}
                                     className={cn(
                                         "w-4 h-4 cursor-pointer transition-all duration-300",
-                                        isListening ? "text-[#F04F69] animate-pulse scale-125" : "hover:text-luxury-pink"
+                                        isListening 
+                                            ? "text-[#C5A059] animate-pulse scale-125" 
+                                            : (isNavbarTransparent ? "text-white/60 hover:text-[#C5A059]" : "text-gray-400 hover:text-luxury-pink")
                                     )}
                                 />
                             </div>
@@ -402,13 +417,6 @@ export default function Navbar() {
 
                     {/* Right Icons */}
                     <div className="flex items-center justify-end gap-5 md:gap-6 w-1/4">
-                        {/* <button
-                            onClick={toggleTheme}
-                            className="text-charcoal hover:text-luxury-pink transition-colors relative"
-                            title="Toggle Theme"
-                        >
-                            {isDarkMode ? <Sun className="w-5 h-5 text-yellow-500" /> : <Moon className="w-5 h-5" />}
-                        </button> */}
                         <button
                             onClick={() => {
                                 if (isAuthenticated) {
@@ -417,18 +425,18 @@ export default function Navbar() {
                                     promptLogin();
                                 }
                             }}
-                            className="hidden lg:block text-charcoal hover:text-luxury-pink transition-colors"
+                            className={cn("hidden lg:block transition-colors", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                             title="Collections"
                         >
                             <Diamond className="w-5 h-5" />
                         </button>
-                        <button className="hidden lg:block text-charcoal hover:text-luxury-pink transition-colors" title="Stores">
+                        <button className={cn("hidden lg:block transition-colors", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")} title="Stores">
                             <MapPin className="w-5 h-5" />
                         </button>
                         {/* Mobile Search Icon Trigger */}
                         <button
                             onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-                            className="block md:hidden text-charcoal hover:text-luxury-pink transition-colors relative cursor-pointer"
+                            className={cn("block md:hidden transition-colors relative cursor-pointer", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                             title="Search"
                         >
                             <Search className="w-5 h-5" />
@@ -441,7 +449,7 @@ export default function Navbar() {
                                     promptLogin();
                                 }
                             }}
-                            className="text-charcoal hover:text-luxury-pink transition-colors relative"
+                            className={cn("transition-colors relative", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                             title="Wishlist"
                         >
                             <Heart className="w-5 h-5" />
@@ -450,7 +458,7 @@ export default function Navbar() {
                             {hasMounted && isAuthenticated && user ? (
                                 <button
                                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                                    className="text-charcoal hover:text-luxury-pink transition-colors relative flex items-center gap-2"
+                                    className={cn("transition-colors relative flex items-center gap-2", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                                 >
                                     <User className="w-5 h-5" />
                                     <span className="hidden lg:block text-sm font-medium">{user.name || user.email?.split('@')[0]}</span>
@@ -462,7 +470,7 @@ export default function Navbar() {
                                             (window as any).openAuthModal();
                                         }
                                     }}
-                                    className="text-charcoal hover:text-luxury-pink transition-colors relative"
+                                    className={cn("transition-colors relative", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                                 >
                                     <User className="w-5 h-5" />
                                 </button>
@@ -541,13 +549,13 @@ export default function Navbar() {
                                     promptLogin();
                                 }
                             }}
-                            className="text-charcoal hover:text-luxury-pink transition-colors relative flex items-center gap-1"
+                            className={cn("transition-colors relative flex items-center gap-1", isNavbarTransparent ? "text-white hover:text-[#C5A059]" : "text-charcoal hover:text-luxury-pink")}
                             title="Cart"
                         >
                             <div className="relative">
                                 <ShoppingBag className="w-5 h-5" />
                                 {hasMounted && totalItems > 0 && (
-                                    <span className="absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center rounded-full bg-[#702540] text-[8px] text-white font-bold">
+                                    <span className={cn("absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-bold animate-pulse", isNavbarTransparent ? "bg-[#C5A059] text-black" : "bg-[#702540] text-white")}>
                                         {totalItems}
                                     </span>
                                 )}
@@ -564,7 +572,7 @@ export default function Navbar() {
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.25 }}
-                            className="block md:hidden border-b border-gray-100 bg-white px-4 py-2.5 overflow-hidden"
+                            className="block md:hidden bg-transparent px-4 py-2.5 overflow-hidden"
                         >
                             <div className="relative flex items-center">
                                 <input
@@ -624,8 +632,8 @@ export default function Navbar() {
 
 
 
-                <div className="hidden md:block border-b border-gray-100 bg-white relative">
-                    <div className="container mx-auto px-4 md:px-8 min-h-[1.75rem] py-0 flex items-center justify-center gap-4 md:gap-6 lg:gap-8 text-xs font-medium text-gray-600 flex-wrap">
+                <div className={cn("hidden md:block relative border-t", isNavbarTransparent ? "border-white/5" : "border-gray-100")}>
+                    <div className="w-full px-6 md:px-12 xl:px-16 min-h-[2.25rem] py-1 flex items-center justify-center gap-5 md:gap-7 lg:gap-9 flex-wrap">
                         {hasMounted && visibleLinks.map((link) => (
                             <div
                                 key={link.name}
@@ -636,17 +644,18 @@ export default function Navbar() {
                                 <Link
                                     href={link.href}
                                     className={cn(
-                                        "relative flex items-center gap-2 hover:text-[#702540] transition-colors h-full px-2 group",
-                                        activeMenu === link.name ? "text-[#702540]" : "hover:text-[#702540]",
+                                        "relative flex items-center gap-2 transition-colors h-full px-2 group py-1.5 font-sans text-[10px] md:text-[11px] uppercase tracking-[0.25em] font-medium",
+                                        isNavbarTransparent ? "text-white/80 hover:text-[#C5A059]" : "text-gray-600 hover:text-[#702540]",
+                                        activeMenu === link.name ? (isNavbarTransparent ? "text-[#C5A059]" : "text-[#702540]") : "",
                                         (link.name.toLowerCase() === "gift" || link.name.toLowerCase() === "gifting") ? "text-red-500 font-semibold" :
-                                            (link.name.toLowerCase() === "wedding" || link.name.toLowerCase() === "party wear") ? "text-[#702540] font-semibold" : ""
+                                            (link.name.toLowerCase() === "wedding" || link.name.toLowerCase() === "party wear") ? (isNavbarTransparent ? "text-[#C5A059] font-bold" : "text-[#702540] font-bold") : ""
                                     )}
                                 >
                                     {link.name}
                                     {activeMenu === link.name && (
                                         <motion.div
                                             layoutId="nav-underline"
-                                            className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#702540]"
+                                            className={cn("absolute bottom-0 left-0 right-0 h-0.5", isNavbarTransparent ? "bg-[#C5A059]" : "bg-[#702540]")}
                                             initial={false}
                                         />
                                     )}
@@ -669,16 +678,17 @@ export default function Navbar() {
                             >
                                 <button
                                     className={cn(
-                                        "relative flex items-center gap-2 hover:text-[#702540] transition-colors h-full px-4 group py-1",
-                                        activeMenu === "More" ? "text-[#702540]" : "text-gray-600"
+                                        "relative flex items-center gap-2 transition-colors h-full px-4 group py-1.5 font-sans text-[10px] md:text-[11px] uppercase tracking-[0.25em] font-medium",
+                                        isNavbarTransparent ? "text-white/80 hover:text-[#C5A059]" : "text-gray-600 hover:text-[#702540]",
+                                        activeMenu === "More" ? (isNavbarTransparent ? "text-[#C5A059]" : "text-[#702540]") : ""
                                     )}
                                 >
                                     More
-                                    <ChevronRight className={cn("w-4 h-4 transition-transform duration-300", activeMenu === "More" && "rotate-90")} />
+                                    <ChevronRight className={cn("w-3.5 h-3.5 transition-transform duration-300", activeMenu === "More" && "rotate-90")} />
                                     {activeMenu === "More" && (
                                         <motion.div
                                             layoutId="nav-underline"
-                                            className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#702540]"
+                                            className={cn("absolute bottom-0 left-0 right-0 h-0.5", isNavbarTransparent ? "bg-[#C5A059]" : "bg-[#702540]")}
                                             initial={false}
                                         />
                                     )}
@@ -876,7 +886,7 @@ export default function Navbar() {
                                                         <div className="flex flex-col">
                                                             <button
                                                                 onClick={() => setMobileFilterOpen(mobileFilterOpen === 'cat' ? null : 'cat')}
-                                                                className="flex items-center justify-between p-3 text-sm font-bold text-[#1E2856] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
+                                                                className="flex items-center justify-between p-3 text-xs font-bold text-[#31111B] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
                                                             >
                                                                 Shop by Category
                                                                 <ChevronRight className={cn("w-4 h-4 transition-transform", mobileFilterOpen === 'cat' && "rotate-90")} />
@@ -908,7 +918,7 @@ export default function Navbar() {
                                                         <div className="flex flex-col">
                                                             <button
                                                                 onClick={() => setMobileFilterOpen(mobileFilterOpen === 'price' ? null : 'price')}
-                                                                className="flex items-center justify-between p-3 text-sm font-bold text-[#1E2856] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
+                                                                className="flex items-center justify-between p-3 text-xs font-bold text-[#31111B] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
                                                             >
                                                                 Shop by Price
                                                                 <ChevronRight className={cn("w-4 h-4 transition-transform", mobileFilterOpen === 'price' && "rotate-90")} />
@@ -939,7 +949,7 @@ export default function Navbar() {
                                                         <div className="flex flex-col">
                                                             <button
                                                                 onClick={() => setMobileFilterOpen(mobileFilterOpen === 'gender' ? null : 'gender')}
-                                                                className="flex items-center justify-between p-3 text-sm font-bold text-[#1E2856] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
+                                                                className="flex items-center justify-between p-3 text-xs font-bold text-[#31111B] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
                                                             >
                                                                 Shop by Gender
                                                                 <ChevronRight className={cn("w-4 h-4 transition-transform", mobileFilterOpen === 'gender' && "rotate-90")} />
@@ -964,7 +974,7 @@ export default function Navbar() {
                                                         <div className="flex flex-col">
                                                             <button
                                                                 onClick={() => setMobileFilterOpen(mobileFilterOpen === 'occ' ? null : 'occ')}
-                                                                className="flex items-center justify-between p-3 text-sm font-bold text-[#1E2856] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
+                                                                className="flex items-center justify-between p-3 text-xs font-bold text-[#31111B] uppercase tracking-wider bg-white rounded-lg border border-gray-100"
                                                             >
                                                                 Shop by Occasion
                                                                 <ChevronRight className={cn("w-4 h-4 transition-transform", mobileFilterOpen === 'occ' && "rotate-90")} />

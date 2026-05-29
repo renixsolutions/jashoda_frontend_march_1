@@ -35,8 +35,8 @@ export default function DynamicCollections() {
     }
 
     return (
-        <div className="w-full bg-[#FAFAFA]">
-            <div className="w-full bg-[#FDFBF7] rounded-t-[60px] md:rounded-t-[100px] overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.05)] border-t border-[#832729]/5">
+        <div className="w-full bg-[#09090B]">
+            <div className="w-full bg-white rounded-b-[48px] md:rounded-b-[96px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.05)] relative z-10">
                 {collections.map((collection, index) => (
                     <CollectionCarousel 
                         key={collection.id}

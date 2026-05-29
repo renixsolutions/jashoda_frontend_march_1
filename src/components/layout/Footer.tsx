@@ -1,21 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { Facebook, Instagram, Twitter, Linkedin, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useNavigation } from "@/contexts/NavigationContext";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 export default function Footer() {
     const [hasMounted, setHasMounted] = React.useState(false);
     const { categories, occasions, genders, loading } = useNavigation();
+    const containerRef = useRef<HTMLElement>(null);
 
     React.useEffect(() => {
         setHasMounted(true);
     }, []);
 
     return (
-        <footer className="relative overflow-hidden bg-[#131e42] text-white z-20">
+        <footer 
+            ref={containerRef}
+            className="relative overflow-hidden bg-[#131e42] text-white z-20 rounded-t-[48px] md:rounded-t-[64px] border-t border-white/5 shadow-[0_-20px_50px_rgba(0,0,0,0.15)]"
+        >
+            <div className="w-full h-full origin-bottom">
             {/* Moving Sparkle Particles Layer */}
             <div className="absolute inset-0 z-0 opacity-40 pointer-events-none overflow-hidden">
                 <style dangerouslySetInnerHTML={{ __html: `
@@ -68,9 +74,9 @@ export default function Footer() {
             </div>
 
             <div className="max-w-7xl mx-auto px-6 py-20 relative z-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-12">
                     {/* Brand Column */}
-                    <div className="lg:col-span-1">
+                    <div className="col-span-2 lg:col-span-1">
                         <Link href="/" className="flex items-center gap-2 mb-6">
                             <img src="/jashoda-logo.png" alt="Jashoda Jewels" className="h-16 w-auto object-contain brightness-0 invert" />
                         </Link>
@@ -83,37 +89,6 @@ export default function Footer() {
                             <a href="#" className="text-white/60 hover:text-white transition-colors"><Twitter className="w-5 h-5" /></a>
                             <a href="#" className="text-white/60 hover:text-white transition-colors"><Linkedin className="w-5 h-5" /></a>
                         </div>
-                    </div>
-
-                    {/* Shop Column */}
-                    <div>
-                        <h4 className="font-serif text-lg mb-6 text-white">Shop</h4>
-                        <ul className="space-y-4 text-sm text-white/70">
-                            {loading ? (
-                                Array.from({ length: 5 }).map((_, i) => (
-                                    <li key={i} className="h-4 w-24 bg-white/5 animate-pulse rounded"></li>
-                                ))
-                            ) : (
-                                <>
-                                    {categories.slice(0, 6).map((cat) => (
-                                        <li key={cat.id}>
-                                            <Link href={`/shop?category=${cat.slug}`} className="hover:text-rose-gold transition-colors block">
-                                                {cat.name}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                    {categories.length === 0 && (
-                                        <>
-                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Rings</Link></li>
-                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Earrings</Link></li>
-                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Necklaces</Link></li>
-                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Bracelets</Link></li>
-                                        </>
-                                    )}
-                                    <li><Link href="/shop" className="text-rose-gold font-medium hover:underline flex items-center gap-1">View All <ArrowRight size={12} /></Link></li>
-                                </>
-                            )}
-                        </ul>
                     </div>
 
                     {/* Collections Column */}
@@ -152,6 +127,37 @@ export default function Footer() {
                         </ul>
                     </div>
 
+                    {/* Shop Column */}
+                    <div>
+                        <h4 className="font-serif text-lg mb-6 text-white">Shop</h4>
+                        <ul className="space-y-4 text-sm text-white/70">
+                            {loading ? (
+                                Array.from({ length: 5 }).map((_, i) => (
+                                    <li key={i} className="h-4 w-24 bg-white/5 animate-pulse rounded"></li>
+                                ))
+                            ) : (
+                                <>
+                                    {categories.slice(0, 6).map((cat) => (
+                                        <li key={cat.id}>
+                                            <Link href={`/shop?category=${cat.slug}`} className="hover:text-rose-gold transition-colors block">
+                                                {cat.name}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                    {categories.length === 0 && (
+                                        <>
+                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Rings</Link></li>
+                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Earrings</Link></li>
+                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Necklaces</Link></li>
+                                            <li><Link href="/shop" className="hover:text-rose-gold transition-colors">Bracelets</Link></li>
+                                        </>
+                                    )}
+                                    <li><Link href="/shop" className="text-rose-gold font-medium hover:underline flex items-center gap-1">View All <ArrowRight size={12} /></Link></li>
+                                </>
+                            )}
+                        </ul>
+                    </div>
+
                     {/* Support Column */}
                     <div>
                         <h4 className="font-serif text-lg mb-6 text-white">Support</h4>
@@ -167,13 +173,14 @@ export default function Footer() {
                     </div>
 
                     {/* Newsletter Column */}
-                    <div>
+                    <div className="col-span-2 lg:col-span-1">
                         <h4 className="font-serif text-lg mb-6 text-white">Newsletter</h4>
                         <p className="text-xs text-white/60 mb-6 leading-relaxed">
                             Be the first to know about new collections and exclusive offers.
                         </p>
                         <div className="flex flex-col gap-3">
                             <input
+                                suppressHydrationWarning
                                 type="email"
                                 placeholder="Enter your email"
                                 className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:outline-none focus:border-rose-gold/50 focus:ring-1 focus:ring-rose-gold/50 transition-all text-white text-sm placeholder:text-white/30"
@@ -199,6 +206,7 @@ export default function Footer() {
                         <Link href="/terms-and-conditions" className="hover:text-white transition-colors">Terms & Conditions</Link>
                     </div>
                 </div>
+            </div>
             </div>
         </footer>
     );

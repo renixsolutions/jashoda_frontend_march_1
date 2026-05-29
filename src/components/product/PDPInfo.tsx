@@ -7,7 +7,6 @@ import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { PDPOffers } from "./PDPOffers";
 import PDPActions from "./PDPActions";
 
 
@@ -28,26 +27,22 @@ export default function PDPInfo({ product }: { product: Product }) {
     }
 
     return (
-        <div className="flex flex-col gap-6 text-[#1E2856]"> {/* Dark Blue/Charcoal Text */}
+        <div className="flex flex-col gap-6 text-[#31111B]"> {/* Dark Burgundy/Charcoal Text */}
             {/* ... (Header section unchanged) ... */}
             <div>
-                <h1 className="text-4xl md:text-5xl font-serif font-medium mb-2">
-                    {product.name}
-                </h1>
-                <div className="flex items-center gap-4 text-sm mb-4">
-                    {product.rating && (
-                        <div className="flex items-center gap-1 bg-yellow-400/10 px-2 py-0.5 rounded">
-                            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                            <span className="font-bold">{product.rating}</span>
-                        </div>
-                    )}
-                    {product.reviewCount && (
-                        <span className="text-gray-500 border-r border-gray-300 pr-4">{product.reviewCount} Reviews</span>
-                    )}
-                    <span className="text-[#1E2856] font-semibold tracking-wide uppercase">
-                        {product.purity ? `${product.purity} ` : ''}{product.metal_type || product.metalType || 'Silver'}
-                    </span>
-                </div>
+                {(product.rating || product.reviewCount) && (
+                    <div className="flex items-center gap-4 text-sm mb-4">
+                        {product.rating && (
+                            <div className="flex items-center gap-1 bg-yellow-400/10 px-2 py-0.5 rounded">
+                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                                <span className="font-bold">{product.rating}</span>
+                            </div>
+                        )}
+                        {product.reviewCount && (
+                            <span className="text-gray-500 pr-4">{product.reviewCount} Reviews</span>
+                        )}
+                    </div>
+                )}
 
                 <div className="flex items-baseline gap-4 mt-4">
                     <span className="text-4xl font-bold">₹{finalPrice.toLocaleString()}</span>
@@ -81,8 +76,8 @@ export default function PDPInfo({ product }: { product: Product }) {
                             </div>
                             {product.stock_quantity <= 10 && (
                                 <div className="w-full h-1 bg-gray-100 rounded-full mt-1 overflow-hidden">
-                                    <div 
-                                        className={`h-full rounded-full ${product.stock_quantity > 5 ? 'bg-green-500' : 'bg-orange-500'}`} 
+                                    <div
+                                        className={`h-full rounded-full ${product.stock_quantity > 5 ? 'bg-green-500' : 'bg-orange-500'}`}
                                         style={{ width: `${(product.stock_quantity / 10) * 100}%` }}
                                     />
                                 </div>
@@ -98,9 +93,6 @@ export default function PDPInfo({ product }: { product: Product }) {
             </div>
 
             <PDPActions product={product} />
-
-
-            <PDPOffers />
         </div>
     );
 }

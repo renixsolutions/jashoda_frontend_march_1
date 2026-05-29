@@ -57,6 +57,8 @@ export interface Category {
     parentId: number | null;
     image?: string;
     image_url?: string;
+    gender_images?: any;
+    applicable_genders?: any;
     status: "active" | "inactive";
     createdAt: string;
 }

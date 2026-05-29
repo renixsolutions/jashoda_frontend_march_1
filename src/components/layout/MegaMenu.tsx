@@ -141,8 +141,21 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
     };
 
     // Determine current items to display
-    const currentViewItems = viewStack.length > 0 ? viewStack[viewStack.length - 1].items : categories;
+    const rawViewItems = viewStack.length > 0 ? viewStack[viewStack.length - 1].items : categories;
     const currentViewName = viewStack.length > 0 ? viewStack[viewStack.length - 1].name : null;
+
+    // Filter items based on active genderSlug
+    const currentViewItems = rawViewItems.filter((cat: any) => {
+        if (!genderSlug) return true;
+        let appGenders: string[] = [];
+        if (Array.isArray(cat.applicable_genders)) {
+            appGenders = cat.applicable_genders;
+        } else if (typeof cat.applicable_genders === 'string') {
+            try { appGenders = JSON.parse(cat.applicable_genders); } catch(e){}
+        }
+        if (!appGenders || appGenders.length === 0) return true;
+        return appGenders.includes(genderSlug);
+    });
 
     // Dynamically calculate tabs based on selection
     const tabs: Tab[] = ["Category", "Price"];
@@ -171,33 +184,33 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 15 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-full left-0 w-full bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] border-t border-gray-100 z-50 flex justify-center"
+            className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-md shadow-[0_30px_70px_rgba(0,0,0,0.15)] border-t border-gray-100 z-50 flex justify-center rounded-b-3xl overflow-hidden"
         >
-            <div className="w-full flex h-[calc(100vh-220px)]">
+            <div className="w-full flex h-[480px]">
                 {/* Left Sidebar - Tabs */}
-                <div className="w-64 bg-[#FBFBFB] border-r border-gray-100 py-6 h-auto sticky top-0">
-                    <div className="flex flex-col gap-1 px-3">
+                <div className="w-64 bg-[#FCFAF8] border-r border-gray-100 py-6 h-auto sticky top-0">
+                    <div className="flex flex-col gap-1.5 px-3">
                         {tabs.map((tab) => (
                             <button
                                 key={tab}
                                 onMouseEnter={() => setActiveTab(tab)}
                                 className={cn(
-                                    "text-left px-5 py-3.5 text-sm font-medium transition-all duration-300 rounded-xl flex items-center justify-between group",
+                                    "text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-all duration-300 rounded-xl flex items-center justify-between group",
                                     activeTab === tab
-                                        ? "text-[#702540] bg-white shadow-sm ring-1 ring-gray-100 font-bold"
-                                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
+                                        ? "text-[#31111B] bg-white shadow-md border-l-2 border-[#C5A059] font-bold"
+                                        : "text-gray-500 hover:text-[#31111B] hover:bg-white/50"
                                 )}
                             >
                                 <div className="flex items-center gap-3">
                                     <div className={cn(
                                         "w-1.5 h-1.5 rounded-full transition-all duration-300",
-                                        activeTab === tab ? "bg-[#702540] scale-125" : "bg-transparent group-hover:bg-gray-300"
+                                        activeTab === tab ? "bg-[#C5A059] scale-125" : "bg-transparent group-hover:bg-[#C5A059]/40"
                                     )} />
                                     {tab}
                                 </div>
                                 <ChevronRight className={cn(
-                                    "w-4 h-4 transition-transform duration-300",
-                                    activeTab === tab ? "opacity-100 transform translate-x-0" : "opacity-0 transform -translate-x-2"
+                                    "w-3.5 h-3.5 transition-transform duration-300 text-gray-400",
+                                    activeTab === tab ? "opacity-100 transform translate-x-0 text-[#C5A059]" : "opacity-0 transform -translate-x-2"
                                 )} />
                             </button>
                         ))}
@@ -219,21 +232,21 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                 <div className="flex flex-col h-full w-full">
                                     {/* Header / Back Button if nested */}
                                     {currentViewName && (
-                                        <div className="flex items-center gap-3 mb-8 pb-4 border-b border-gray-50">
+                                        <div className="flex items-center gap-3 mb-6 pb-3 border-b border-gray-50">
                                             <button
                                                 onClick={handleBackClick}
-                                                className="p-2 rounded-full bg-gray-50 hover:bg-[#702540] transition-all text-gray-400 hover:text-white group"
+                                                className="p-1.5 rounded-full bg-gray-50 hover:bg-[#C5A059] transition-all text-gray-400 hover:text-white group"
                                             >
-                                                <ChevronLeft className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                                                <ChevronLeft className="w-4 h-4 group-hover:scale-110 transition-transform" />
                                             </button>
-                                            <h3 className="text-2xl font-serif text-[#1E2856] italic">{currentViewName}</h3>
+                                            <h3 className="text-lg font-serif text-[#31111B] italic font-semibold">{currentViewName}</h3>
                                         </div>
                                     )}
 
                                     {!currentViewName && (
-                                        <div className="flex items-center gap-2 mb-8">
-                                            <Sparkles className="w-5 h-5 text-[#D4AF37]" />
-                                            <h3 className="text-xl font-bold text-[#1E2856] uppercase tracking-widest">Discover Collections</h3>
+                                        <div className="flex items-center gap-2 mb-6">
+                                            <Sparkles className="w-4 h-4 text-[#C5A059]" />
+                                            <h3 className="text-[12px] font-sans tracking-[0.25em] uppercase font-bold text-[#C5A059]">Discover Collections</h3>
                                         </div>
                                     )}
 
@@ -246,25 +259,57 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                                 </div>
                                             ))
                                         ) : currentViewItems.length > 0 ? (
-                                            currentViewItems.map((cat) => (
+                                            currentViewItems.map((cat) => {
+                                                let customImgStr: string | null = null;
+                                                if (genderSlug && cat.gender_images) {
+                                                    let genImages: any = cat.gender_images;
+                                                    while (typeof genImages === 'string') {
+                                                        try { 
+                                                            genImages = JSON.parse(genImages); 
+                                                        } catch(e) { 
+                                                            break; 
+                                                        }
+                                                    }
+                                                    if (genImages && typeof genImages === 'object') {
+                                                        const matchedKey = Object.keys(genImages).find(
+                                                            k => k.toLowerCase() === genderSlug.toLowerCase()
+                                                        );
+                                                        if (matchedKey && genImages[matchedKey]) {
+                                                            customImgStr = genImages[matchedKey];
+                                                        }
+                                                    }
+                                                }
+                                                const activeImgStr = customImgStr || cat.image_url || cat.image;
+
+                                                return (
                                                 <button
                                                     key={cat.id}
                                                     onClick={(e) => handleCategoryClick(e, cat)}
-                                                    className="flex flex-col items-center gap-4 group text-center"
+                                                    className="flex flex-col items-center gap-3 group text-center"
                                                 >
-                                                    <div className="w-24 h-24 relative bg-white rounded-2xl p-2 border border-gray-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] group-hover:shadow-[0_12px_24px_rgba(112,37,64,0.12)] group-hover:border-[#702540]/20 transition-all duration-500 overflow-hidden transform group-hover:-translate-y-1">
-                                                        {(cat.image_url || cat.image) ? (() => {
-                                                            const imgStr = (cat.image_url || cat.image) as string;
+                                                    <div className="w-20 h-20 relative bg-white rounded-2xl p-2 border border-gray-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] group-hover:shadow-[0_12px_24px_rgba(197,160,89,0.12)] group-hover:border-[#C5A059]/40 transition-all duration-500 overflow-hidden transform group-hover:-translate-y-1">
+                                                        {activeImgStr ? (() => {
+                                                            const imgStr = activeImgStr as string;
                                                             const imgSrc = imgStr.startsWith('http') ? imgStr : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000'}${imgStr.startsWith('/') ? '' : '/'}${imgStr}`;
+                                                            const isHeic = imgSrc.toLowerCase().includes('.heic') || imgSrc.toLowerCase().includes('.heif');
+
                                                             return (
                                                                 <Image
                                                                     src={imgSrc}
                                                                     alt={cat.name}
                                                                     fill
-                                                                    className="object-contain p-2 group-hover:scale-110 transition-transform duration-700"
+                                                                    className="object-contain p-1.5 group-hover:scale-110 transition-transform duration-700"
                                                                     unoptimized
                                                                     onError={(e) => {
-                                                                        (e.target as HTMLImageElement).src = '/diamond-pendant.png';
+                                                                        if (!isHeic) {
+                                                                            const fallbackImg = cat.image_url || cat.image || '/diamond-pendant.png';
+                                                                            const targetSrc = fallbackImg.startsWith('http') ? fallbackImg : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000'}${fallbackImg.startsWith('/') ? '' : '/'}${fallbackImg}`;
+                                                                            if ((e.target as HTMLImageElement).src !== targetSrc) {
+                                                                                (e.target as HTMLImageElement).src = targetSrc;
+                                                                            } else {
+                                                                                (e.target as HTMLImageElement).src = '/diamond-pendant.png';
+                                                                            }
+                                                                        }
                                                                     }}
                                                                 />
                                                             );
@@ -273,14 +318,15 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                                                 src="/diamond-pendant.png"
                                                                 alt={cat.name}
                                                                 fill
-                                                                className="object-contain p-2"
+                                                                className="object-contain p-1.5"
                                                             />
                                                         )}
-                                                        <div className="absolute inset-0 bg-gradient-to-t from-[#702540]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-[#C5A059]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                                                     </div>
-                                                    <span className="text-sm font-semibold text-[#1E2856] group-hover:text-[#702540] transition-colors">{cat.name}</span>
+                                                    <span className="text-[10px] font-sans tracking-wide uppercase font-semibold text-[#31111B]/90 group-hover:text-[#C5A059] transition-colors">{cat.name}</span>
                                                 </button>
-                                            ))
+                                                );
+                                            })
                                         ) : (
                                             <p className="text-sm text-gray-400 col-span-full py-10 text-center">No categories found in this section.</p>
                                         )}
@@ -290,8 +336,8 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
 
                             {activeTab === "Occasion" && (
                                 <div className="flex flex-col h-full">
-                                    <h3 className="text-xl font-bold text-[#1E2856] uppercase tracking-widest mb-8">Special Occasions</h3>
-                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                                    <h3 className="text-[12px] font-sans tracking-[0.25em] uppercase font-bold text-[#C5A059] mb-6">Special Occasions</h3>
+                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
                                         {occasions.map((occ) => {
                                             const imgStr = (occ.image_url || occ.image) as string | undefined;
                                             const imgSrc = imgStr ? (imgStr.startsWith('http') ? imgStr : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000'}${imgStr.startsWith('/') ? '' : '/'}${imgStr}`) : '/luxury-product-thumb.png';
@@ -313,7 +359,7 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                                         />
                                                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 opacity-60 group-hover:opacity-20 transition-opacity" />
                                                         <div className="absolute bottom-4 left-0 w-full text-center">
-                                                            <span className="text-white text-xs font-bold tracking-widest uppercase">{occ.name}</span>
+                                                            <span className="text-white text-[10px] font-sans tracking-[0.2em] font-bold uppercase">{occ.name}</span>
                                                         </div>
                                                     </div>
                                                 </Link>
@@ -324,35 +370,35 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                             )}
 
                             {activeTab === "Price" && (
-                                <div className="flex flex-col gap-6 max-w-xl">
-                                    <h3 className="text-xl font-bold text-[#1E2856] uppercase tracking-widest mb-8 text-center md:text-left">Shop by Price</h3>
+                                <div className="flex flex-col gap-5 max-w-xl">
+                                    <h3 className="text-[12px] font-sans tracking-[0.25em] uppercase font-bold text-[#C5A059] mb-6 text-center md:text-left">Shop by Price</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         {PRICERANGES.map((range) => (
                                             <Link
                                                 key={range.label}
                                                 href={`/shop?min=${range.min}&max=${range.max}${genderQuery}`}
-                                                className="flex items-center justify-between p-5 rounded-2xl border border-gray-100 hover:border-[#702540]/30 hover:bg-rose-50/20 hover:shadow-lg hover:shadow-[#702540]/5 transition-all group"
+                                                className="flex items-center justify-between p-4.5 rounded-2xl border border-gray-100 hover:border-[#C5A059]/30 hover:bg-[#FCFAF8] hover:shadow-lg hover:shadow-[#C5A059]/5 transition-all group"
                                             >
                                                 <div className="flex flex-col">
-                                                    <span className="text-xs text-gray-400 uppercase tracking-tighter mb-0.5">Starting</span>
-                                                    <span className="text-[#1E2856] font-bold group-hover:text-[#702540]">{range.label}</span>
+                                                    <span className="text-[9px] text-gray-400 uppercase tracking-wider mb-0.5">Starting</span>
+                                                    <span className="text-[#31111B] text-xs font-bold uppercase tracking-wide group-hover:text-[#C5A059]">{range.label}</span>
                                                 </div>
-                                                <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#702540] transition-colors">
-                                                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-white" />
+                                                <div className="w-7 h-7 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#C5A059] transition-colors">
+                                                    <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-white" />
                                                 </div>
                                             </Link>
                                         ))}
                                     </div>
-                                    <div className="mt-8 p-8 bg-gradient-to-br from-rose-50/50 to-white rounded-[32px] border border-rose-100/50">
+                                    <div className="mt-6 p-6 bg-gradient-to-br from-[#FCFAF8] to-white rounded-3xl border border-gray-100 shadow-xs">
                                         <div className="h-1.5 w-full bg-gray-100 rounded-full relative overflow-hidden">
                                             <motion.div 
                                                 initial={{ width: 0 }}
                                                 animate={{ width: "65%" }}
                                                 transition={{ duration: 1.5, ease: "easeOut" }}
-                                                className="absolute left-0 top-0 h-full bg-gradient-to-r from-[#702540] to-[#D4AF37] rounded-full" 
+                                                className="absolute left-0 top-0 h-full bg-gradient-to-r from-[#702540] via-[#C5A059] to-[#D4AF37] rounded-full" 
                                             />
                                         </div>
-                                        <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-4">
+                                        <div className="flex justify-between text-[8px] font-bold text-gray-400 uppercase tracking-[0.2em] mt-3">
                                             <span>Budget Friendly</span>
                                             <span>Ultra Luxury</span>
                                         </div>
@@ -362,19 +408,19 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
 
                             {activeTab === "Gender" && (
                                 <div className="flex flex-col h-full">
-                                    <h3 className="text-xl font-bold text-[#1E2856] uppercase tracking-widest mb-8">Who are you shopping for?</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <h3 className="text-[12px] font-sans tracking-[0.25em] uppercase font-bold text-[#C5A059] mb-6">Who are you shopping for?</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                                         {genders.map(g => (
                                             <Link
                                                 key={g.id}
                                                 href={`/shop?gender=${g.slug}`}
-                                                className="group relative h-48 rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500"
+                                                className="group relative h-40 rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500"
                                             >
-                                                <div className="absolute inset-0 bg-[#FBFBFB] group-hover:bg-rose-50 transition-colors" />
+                                                <div className="absolute inset-0 bg-[#FBFBFB] group-hover:bg-[#FCFAF8] transition-colors" />
                                                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6">
-                                                    <span className="text-2xl font-serif italic text-[#1E2856] mb-2">{g.name}</span>
-                                                    <div className="h-0.5 w-12 bg-[#702540]/20 group-hover:w-20 group-hover:bg-[#702540] transition-all duration-500" />
-                                                    <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500">Shop Collection</span>
+                                                    <span className="text-xl font-serif italic font-bold text-[#31111B] mb-2">{g.name}</span>
+                                                    <div className="h-[1px] w-8 bg-[#C5A059]/30 group-hover:w-16 group-hover:bg-[#C5A059] transition-all duration-500" />
+                                                    <span className="mt-3 text-[8px] font-bold uppercase tracking-[0.2em] text-[#C5A059] opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500">Shop Collection</span>
                                                 </div>
                                             </Link>
                                         ))}
@@ -386,7 +432,7 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                 </div>
 
                 {/* Right Side - Promo Queue */}
-                <div className="w-[300px] lg:w-[300px] xl:w-[300px] h-full relative flex-shrink-0 flex flex-col items-center justify-center overflow-hidden bg-[#0A0A0A] border-l border-gray-800">
+                <div className="w-[300px] lg:w-[300px] xl:w-[300px] h-full relative flex-shrink-0 flex flex-col items-center justify-center overflow-hidden bg-[#0A0A0A] border-l border-gray-900">
                     <AnimatePresence mode="wait">
                         {currentPromo ? (
                             <motion.div
@@ -407,10 +453,10 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                     onEnded={handleVideoEnded}
                                     onError={(e) => {
                                         // Fallback to a placeholder if video fails
-                                        (e.target as HTMLVideoElement).parentElement!.style.background = "linear-gradient(45deg, #1E2856, #702540)";
+                                        (e.target as HTMLVideoElement).parentElement!.style.background = "linear-gradient(45deg, #31111B, #702540)";
                                     }}
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#1E2856] via-transparent to-black/20" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#11050A] via-transparent to-black/30" />
 
                                 <div className="absolute bottom-0 left-0 w-full p-6 xl:p-8 text-white z-10">
                                     <motion.div
@@ -418,19 +464,19 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                         animate={{ y: 0, opacity: 1 }}
                                         transition={{ delay: 0.2 }}
                                     >
-                                        <span className="inline-block px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-[8px] xl:text-[10px] font-bold uppercase tracking-widest mb-3 border border-white/10 items-center gap-2 flex w-fit">
-                                            <div className="w-1 h-1 rounded-full bg-[#D4AF37] animate-pulse" />
+                                        <span className="inline-block px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-[8px] xl:text-[9px] font-bold uppercase tracking-[0.2em] mb-3 border border-white/10 items-center gap-2 flex w-fit">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-[#C5A059] animate-pulse" />
                                             Featured
                                         </span>
                                         {currentPromo.title && (
-                                            <h4 className="text-lg lg:text-xl xl:text-3xl font-serif italic mb-2 leading-tight">
+                                            <h4 className="text-lg lg:text-xl font-serif italic mb-3 leading-tight text-white/95">
                                                 {currentPromo.title}
                                             </h4>
                                         )}
                                         {currentPromo.link_url && (
                                             <Link 
                                                 href={currentPromo.link_url} 
-                                                className="group inline-flex items-center gap-2 text-[9px] xl:text-[11px] font-bold uppercase tracking-[0.2em] bg-white text-[#1E2856] py-2 px-5 xl:py-3 xl:px-8 rounded-full hover:bg-[#702540] hover:text-white transition-all duration-300 shadow-lg active:scale-95"
+                                                className="group inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] bg-white text-[#31111B] py-2 px-5 xl:py-2.5 xl:px-7 rounded-full hover:bg-[#C5A059] hover:text-white transition-all duration-300 shadow-lg active:scale-95"
                                             >
                                                 Explore
                                                 <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
@@ -447,7 +493,7 @@ export default function MegaMenu({ menuName = "All Jewellery" }: MegaMenuProps) 
                                                 onClick={() => setCurrentPromoIndex(idx)}
                                                 className={cn(
                                                     "w-1 rounded-full transition-all duration-500",
-                                                    idx === currentPromoIndex ? "h-5 bg-[#D4AF37]" : "h-1.5 bg-white/20 hover:bg-white/40"
+                                                    idx === currentPromoIndex ? "h-5 bg-[#C5A059]" : "h-1.5 bg-white/20 hover:bg-white/40"
                                                 )}
                                             />
                                         ))}

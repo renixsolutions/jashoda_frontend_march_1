@@ -76,7 +76,7 @@ const PromoBanner = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           viewport={{ once: true }}
-          className="container mx-auto px-6 md:px-0 relative z-10 max-w-5xl h-auto md:min-h-[480px] rounded-[32px] md:rounded-[50px] border border-black/[0.05] bg-white shadow-[0_40px_80px_-20px_rgba(0,0,0,0.05)] overflow-hidden flex flex-col md:flex-row"
+          className="container mx-auto px-6 md:px-0 relative z-10 max-w-5xl h-auto md:min-h-[480px] rounded-[32px] md:rounded-[50px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col md:flex-row"
         >
           {/* ── Left side: Content ── */}
           <div className="w-full md:w-1/2 p-6 md:p-16 lg:p-20 flex flex-col justify-center items-center text-center relative">

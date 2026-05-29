@@ -60,7 +60,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 const mappedItems = response.data.items.map((item: any) => ({
                     ...item.product,
                     quantity: item.quantity,
-                    cart_item_id: item.id
+                    cart_item_id: item.id,
+                    size: item.selected_size,
+                    size_id: item.selected_size_id
                 }));
                 setCartItems(mappedItems);
             }
@@ -70,24 +72,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
             setIsLoading(false);
         }
     };
-
+ 
     const addToCart = async (product: Product, quantity: number = 1, sizeId?: number, sizeName?: string) => {
         if (!isAuthenticated) {
             toast.error("Please login to add to cart");
             promptLogin();
             return;
         }
-
+ 
         try {
             // Optimistic update
             setCartItems(prev => {
-                const existing = prev.find(item => item.id === product.id);
+                const existing = prev.find(item => item.id === product.id && item.size === sizeName);
                 if (existing) {
-                    return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item);
+                    return prev.map(item => (item.id === product.id && item.size === sizeName) ? { ...item, quantity: item.quantity + quantity } : item);
                 }
-                return [...prev, { ...product, quantity, size: sizeName }];
+                return [...prev, { ...product, quantity, size: sizeName, size_id: sizeId }];
             });
-
+ 
             const res = await cartApi.addToCart(Number(product.id), quantity, sizeId);
             if (res.success) {
                 toast.success(`Added ${product.name}${sizeName ? ` (Size ${sizeName})` : ''} to bag successfully`);
@@ -103,46 +105,60 @@ export function CartProvider({ children }: { children: ReactNode }) {
             fetchCart(); // Revert on failure
         }
     };
-
+ 
     const removeFromCart = async (productId: string | number, cartItemId?: number) => {
         if (!isAuthenticated) return;
-
-        const itemToRemove = cartItems.find(item => item.id === productId);
+ 
+        const itemToRemove = cartItems.find(item => 
+            cartItemId ? item.cart_item_id === cartItemId : item.id === productId
+        );
         const actualCartItemId = cartItemId || itemToRemove?.cart_item_id;
-
+ 
         if (!actualCartItemId) {
             console.error("Cannot remove item: cart_item_id not found for product", productId);
             toast.error("Failed to remove item: ID missing");
             return;
         }
-
+ 
         try {
             // Optimistic update
-            setCartItems(prev => prev.filter(item => item.id !== productId));
-
+            setCartItems(prev => {
+                if (actualCartItemId) {
+                    return prev.filter(item => item.cart_item_id !== actualCartItemId);
+                }
+                return prev.filter(item => item.id !== productId);
+            });
+ 
             await cartApi.removeCartItem(Number(actualCartItemId));
-
+ 
         } catch (error: any) {
             toast.error(error.message || "Failed to remove item");
             fetchCart(); // Revert
         }
     };
-
+ 
     const updateQuantity = async (productId: string | number, quantity: number, cartItemId?: number) => {
         if (!isAuthenticated) return;
-
+ 
         if (quantity <= 0) {
             removeFromCart(productId, cartItemId);
             return;
         }
-
+ 
         try {
-            const itemToUpdate = cartItems.find(item => item.id === productId);
+            const itemToUpdate = cartItems.find(item => 
+                cartItemId ? item.cart_item_id === cartItemId : item.id === productId
+            );
             const idToUpdate = cartItemId || itemToUpdate?.cart_item_id || productId;
-
+ 
             // Optimistic update
-            setCartItems(prev => prev.map(item => item.id === productId ? { ...item, quantity } : item));
-
+            setCartItems(prev => prev.map(item => {
+                if (cartItemId) {
+                    return item.cart_item_id === cartItemId ? { ...item, quantity } : item;
+                }
+                return item.id === productId ? { ...item, quantity } : item;
+            }));
+ 
             await cartApi.updateCartItem(Number(idToUpdate), quantity);
         } catch (error: any) {
             if (error?.message === 'Insufficient stock' || error?.message === 'Insufficient stock or product is out of stock') {

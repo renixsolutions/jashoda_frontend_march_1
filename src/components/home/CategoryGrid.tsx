@@ -19,8 +19,8 @@ export default function CategoryGrid() {
         }
     }, [loading, lenis]);
 
-    // Show only first 7 categories to keep the grid balanced with the "View All" card
-    const displayCategories = categories.slice(0, 7);
+    // Show only first 11 categories to keep the grid balanced with the "View All" card
+    const displayCategories = categories.slice(0, 11);
 
     if (loading && categories.length === 0) {
         return (
@@ -32,7 +32,7 @@ export default function CategoryGrid() {
         );
     }
     return (
-        <section className="py-24 px-4 md:px-8 bg-white rounded-b-[48px] md:rounded-b-[96px] relative z-10" id="shop-categories">
+        <section className="pt-24 pb-8 px-4 md:px-8 bg-white relative z-10" id="shop-categories">
 
             <div className="max-w-7xl mx-auto">
 
@@ -43,23 +43,25 @@ export default function CategoryGrid() {
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: "easeOut" }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#1E1E1E] leading-tight"
+                        className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#09090B] leading-tight"
                     >
-                        Find Your Perfect Match
+                        {"Find Your Perfect Match".split(' ').map((word, i, arr) => (
+                            i === arr.length - 1 ? <span key={i} className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#C8A165] to-[#8C6D3D] font-light pl-2">{word}</span> : word + ' '
+                        ))}
                     </motion.h2>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
                         viewport={{ once: true }}
-                        className="text-[#8B5E3C] uppercase tracking-[0.2em] text-sm font-medium"
+                        className="text-[#8B5E3C] uppercase tracking-[0.2em] text-xs md:text-sm font-semibold"
                     >
                         Shop by Categories
                     </motion.p>
                 </div>
 
                 {/* Grid Layout */}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10 md:gap-y-12">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 md:gap-x-6 gap-y-10 md:gap-y-12">
 
                     {displayCategories.map((category, index) => {
                         const href = `/shop?category=${category.slug}`;
@@ -123,10 +125,10 @@ export default function CategoryGrid() {
 
                             <Link href="/shop" className="w-full h-full flex flex-col justify-center items-center">
                                 <span className="font-serif text-6xl text-[#702540] mb-2 font-medium">
-                                    {categories.length > 7 ? `${categories.length - 7}+` : categories.length}
+                                    {categories.length > 11 ? `${categories.length - 11}+` : categories.length}
                                 </span>
                                 <span className="text-gray-500 text-xs uppercase tracking-wide font-medium max-w-[120px] leading-relaxed">
-                                    {categories.length > 7 ? 'More Categories' : 'Total Categories'} to choose from
+                                    {categories.length > 11 ? 'More Categories' : 'Total Categories'} to choose from
                                 </span>
 
                                 {/* Arrow Icon Circle */}

@@ -118,23 +118,21 @@ function GlobalBreadcrumbInner() {
     }
 
     return (
-        <div className="py-2 md:py-4 relative z-10">
-            <div className="container mx-auto px-4 md:px-8">
-                <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-3 text-xs md:text-sm font-bold tracking-widest text-[#702540] uppercase">
-                    <Link href="/" className="hover:opacity-70 transition-opacity">HOME</Link>
-                    {breadcrumbs.map((crumb, index) => (
-                        <React.Fragment key={index}>
-                            <span className="opacity-40 font-light">/</span>
-                            {crumb.isLast ? (
-                                <span className="underline underline-offset-4 decoration-[#702540]/20">{crumb.name}</span>
-                            ) : (
-                                <Link href={crumb.href} className="hover:opacity-70 transition-opacity">
-                                    {crumb.name}
-                                </Link>
-                            )}
-                        </React.Fragment>
-                    ))}
-                </div>
+        <div className="py-1 md:py-2 relative z-10 w-full">
+            <div className="flex flex-wrap items-center justify-start gap-1.5 md:gap-3 text-xs md:text-sm font-bold tracking-widest text-[#702540] uppercase">
+                <Link href="/" className="hover:opacity-70 transition-opacity">HOME</Link>
+                {breadcrumbs.map((crumb, index) => (
+                    <React.Fragment key={index}>
+                        <span className="opacity-40 font-light">/</span>
+                        {crumb.isLast ? (
+                            <span className="underline underline-offset-4 decoration-[#702540]/20">{crumb.name}</span>
+                        ) : (
+                            <Link href={crumb.href} className="hover:opacity-70 transition-opacity">
+                                {crumb.name}
+                            </Link>
+                        )}
+                    </React.Fragment>
+                ))}
             </div>
         </div>
     );

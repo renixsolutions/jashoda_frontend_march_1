@@ -56,7 +56,7 @@ export default function WishlistPage() {
             <div className="max-w-7xl mx-auto">
                 <h1 className="text-4xl font-serif text-[#1E2856] mb-8">My Wishlist <span className="text-lg text-gray-500 font-sans">({wishlistItems.length} items)</span></h1>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-5 md:gap-x-5 md:gap-y-7">
                     {wishlistItems.map((product) => (
                         <div key={product.id}>
                             <ProductCard product={{ ...product, image: product.images && product.images.length > 0 ? product.images[0] : "/images/placeholder.png" } as any} />

@@ -20,7 +20,6 @@ const PremiumHero = () => {
   const router = useRouter()
 
   const { scrollY } = useScroll()
-  const scale = useTransform(scrollY, [0, 600], [1, 1.15])
   const imageOpacity = useTransform(scrollY, [0, 600], [0.8, 0.4])
 
   useEffect(() => {
@@ -56,14 +55,14 @@ const PremiumHero = () => {
   }, [])
 
   const paginate = (newDirection: number) => {
-    if (isAnimating || banners.length <= 1) return
+    if (banners.length <= 1) return
     setImageError(false)
     setDirection(newDirection)
     setCurrentSlide((prev) => (prev + newDirection + banners.length) % banners.length)
   }
 
   useEffect(() => {
-    if (isAnimating || banners.length <= 1) return
+    if (banners.length <= 1) return
     const timer = setInterval(() => {
       paginate(1)
     }, 8000)
@@ -144,7 +143,7 @@ const PremiumHero = () => {
   if (banners.length === 0) return null
 
   return (
-    <section className="relative h-[96vh] w-[98%] mx-auto mt-2 md:mt-4 rounded-t-[32px] md:rounded-t-[64px] overflow-hidden bg-[#09090B] z-0 shadow-2xl">
+    <section className="relative h-[85vh] md:h-[96vh] w-[98%] mx-auto mt-2 md:mt-4 rounded-t-[32px] md:rounded-t-[64px] overflow-hidden z-0 shadow-2xl">
       <AnimatePresence initial={false} custom={direction} onExitComplete={() => setIsAnimating(false)}>
         <motion.div
           key={currentSlide}
@@ -157,19 +156,18 @@ const PremiumHero = () => {
           className="absolute inset-0 w-full h-full"
         >
           {/* Background Image */}
-          <div className="absolute inset-0 z-0 bg-[#09090B]">
+          <div className="absolute inset-0 z-0">
             {!imageError ? (
               <motion.img
                 src={api.getMediaUrl(banners[currentSlide].image_url || banners[currentSlide].image)}
                 alt={banners[currentSlide].title || banners[currentSlide].name}
                 onError={() => setImageError(true)}
-                style={{ scale, opacity: imageOpacity }}
                 className="w-full h-full object-cover transition-all duration-[3000ms]"
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 opacity-60" />
+              <div className="w-full h-full bg-neutral-200" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]" />
+            <div className="absolute inset-0 bg-black/40 pointer-events-none" />
           </div>
 
           {/* Content Overlay */}
@@ -235,12 +233,12 @@ const PremiumHero = () => {
           className="flex items-center gap-1.5 md:gap-3 p-2 bg-black/30 backdrop-blur-3xl border border-white/5 rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-w-[90vw] md:max-w-full overflow-hidden"
         >
           {/* Mobile View: Single Category with Arrows */}
-          <div className="flex md:hidden items-center w-full px-2 min-w-[200px] justify-between">
+          <div className="flex md:hidden items-center w-full px-2 min-w-[200px] justify-between relative z-50">
             <button
               onClick={() => paginate(-1)}
-              className="p-2 text-white/40 hover:text-white transition-colors"
+              className="p-4 -ml-2 text-white/40 hover:text-white transition-colors cursor-pointer active:scale-95"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
             </button>
 
             <div className="flex flex-col items-center">
@@ -262,9 +260,9 @@ const PremiumHero = () => {
 
             <button
               onClick={() => paginate(1)}
-              className="p-2 text-white/40 hover:text-white transition-colors"
+              className="p-4 -mr-2 text-white/40 hover:text-white transition-colors cursor-pointer active:scale-95"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
             </button>
           </div>
 
@@ -275,6 +273,7 @@ const PremiumHero = () => {
                 key={slide.id || index}
                 onClick={() => {
                   if (currentSlide === index) return
+                  setImageError(false)
                   setDirection(index > currentSlide ? 1 : -1)
                   setCurrentSlide(index)
                 }}

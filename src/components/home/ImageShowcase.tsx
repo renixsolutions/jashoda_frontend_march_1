@@ -23,9 +23,16 @@ export default function ImageShowcase() {
     return (
         <section className="py-16 bg-white">
             <div className="container mx-auto px-4">
-                <h2 className="text-3xl md:text-4xl font-serif text-[#832729] text-center mb-12">
-                    Featured Collections
-                </h2>
+                <div className="text-center mb-12 space-y-4">
+                    <p className="text-[#8B5E3C] uppercase tracking-[0.2em] text-xs md:text-sm font-semibold">
+                        Exquisite Curation
+                    </p>
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#09090B] leading-tight">
+                        {"Featured Collections".split(' ').map((word, i, arr) => (
+                            i === arr.length - 1 ? <span key={i} className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#C8A165] to-[#8C6D3D] font-light pl-2">{word}</span> : word + ' '
+                        ))}
+                    </h2>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {images.map((image, index) => (
                         <div key={index} className="group relative overflow-hidden rounded-lg shadow-lg aspect-[3/4] cursor-pointer">

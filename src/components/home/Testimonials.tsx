@@ -39,9 +39,16 @@ export default function Testimonials() {
     return (
         <section className="py-20 bg-white overflow-hidden">
             <div className="container mx-auto px-4 mb-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-serif text-[#1E3A8A] mb-4">
-                    Customer Testimonials
-                </h2>
+                <div className="mb-6 space-y-4">
+                    <p className="text-[#8B5E3C] uppercase tracking-[0.2em] text-xs md:text-sm font-semibold">
+                        Voices of Trust
+                    </p>
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#09090B] leading-tight">
+                        {"Customer Testimonials".split(' ').map((word, i, arr) => (
+                            i === arr.length - 1 ? <span key={i} className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#C8A165] to-[#8C6D3D] font-light pl-2">{word}</span> : word + ' '
+                        ))}
+                    </h2>
+                </div>
             </div>
 
             <div className="relative w-full">
@@ -117,7 +124,7 @@ export default function Testimonials() {
                                                 />
                                             ))}
                                         </div>
-                                        <h3 className="text-[#1E3A8A] font-semibold text-lg leading-tight mb-2">
+                                        <h3 className="text-[#09090B] font-semibold text-lg leading-tight mb-2">
                                             {item.name}
                                         </h3>
                                         <p className="text-gray-500 text-xs italic leading-relaxed">

@@ -391,7 +391,7 @@ export default function AdminBannersPage() {
                                             <div className="relative group/upload">
                                                 <input 
                                                     type="file" 
-                                                    accept="image/*" 
+                                                    accept="image/*,.heic,.heif" 
                                                     onChange={(e) => handleImageUpload(e, 'image_url')}
                                                     className="hidden" 
                                                     id="primary-image-upload"
@@ -403,7 +403,14 @@ export default function AdminBannersPage() {
                                                     {uploading === 'image_url' ? (
                                                         <Loader2 className="w-8 h-8 animate-spin text-[#1E2856]" />
                                                     ) : formData.image_url ? (
-                                                        <img src={getMediaUrl(formData.image_url)} className="w-full h-full object-cover rounded-xl" />
+                                                        formData.image_url.toLowerCase().includes('.heic') || formData.image_url.toLowerCase().includes('.heif') ? (
+                                                            <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50 text-blue-700 rounded-xl border border-blue-200 p-4">
+                                                                <span className="text-xs font-bold px-2 py-1 bg-blue-100 rounded-md mb-1">HEIC FORMAT</span>
+                                                                <p className="text-[10px] text-center opacity-80">Ready for iOS devices</p>
+                                                            </div>
+                                                        ) : (
+                                                            <img src={getMediaUrl(formData.image_url)} className="w-full h-full object-cover rounded-xl" />
+                                                        )
                                                     ) : (
                                                         <>
                                                             <Upload className="w-8 h-8 text-gray-300" />
@@ -421,7 +428,7 @@ export default function AdminBannersPage() {
                                             <div className="relative group/upload">
                                                 <input 
                                                     type="file" 
-                                                    accept="image/*" 
+                                                    accept="image/*,.heic,.heif" 
                                                     onChange={(e) => handleImageUpload(e, 'secondary_image_url')}
                                                     className="hidden" 
                                                     id="secondary-image-upload"
@@ -433,7 +440,14 @@ export default function AdminBannersPage() {
                                                     {uploading === 'secondary_image_url' ? (
                                                         <Loader2 className="w-8 h-8 animate-spin text-[#1E2856]" />
                                                     ) : formData.secondary_image_url ? (
-                                                        <img src={getMediaUrl(formData.secondary_image_url)} className="w-full h-full object-cover rounded-xl" />
+                                                        formData.secondary_image_url.toLowerCase().includes('.heic') || formData.secondary_image_url.toLowerCase().includes('.heif') ? (
+                                                            <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50 text-blue-700 rounded-xl border border-blue-200 p-4">
+                                                                <span className="text-xs font-bold px-2 py-1 bg-blue-100 rounded-md mb-1">HEIC FORMAT</span>
+                                                                <p className="text-[10px] text-center opacity-80">Ready for iOS devices</p>
+                                                            </div>
+                                                        ) : (
+                                                            <img src={getMediaUrl(formData.secondary_image_url)} className="w-full h-full object-cover rounded-xl" />
+                                                        )
                                                     ) : (
                                                         <>
                                                             <Upload className="w-8 h-8 text-gray-300" />

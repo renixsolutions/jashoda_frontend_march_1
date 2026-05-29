@@ -20,10 +20,10 @@ export default function Home() {
       <PremiumHero />
 
       <CategoryGrid />
+      <DynamicCollections />
       <VideoSlideshow />
       <ServiceMarquee />
       <PromoCarousel />
-      <DynamicCollections />
       <BentoShowcase />
       <PromoBanner />
       <VideoStories />

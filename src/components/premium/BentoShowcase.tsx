@@ -25,7 +25,7 @@ const BentoShowcase = () => {
   if (loading && categories.length === 0) {
     return (
       <section className="py-20 md:py-32 bg-gradient-to-b from-[#09090B] via-[#09090B] to-[#050505] min-h-[800px] flex items-center justify-center">
-         <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
       </section>
     );
   }
@@ -173,7 +173,7 @@ const BentoShowcase = () => {
                       transition={{ duration: 0.5, delay: isActive ? 0.4 : 0 }}
                       className="mt-6 md:mt-8 flex items-center gap-4"
                     >
-                      <button 
+                      <button
                         onClick={(e) => { e.stopPropagation(); router.push(`/shop?category=${category.slug}`) }}
                         className="group/btn flex items-center gap-4 text-[10px] uppercase tracking-[0.3em] text-white font-bold cursor-pointer transition-colors"
                       >
@@ -198,7 +198,7 @@ const BentoShowcase = () => {
           transition={{ delay: 0.3 }}
           className="mt-24 flex justify-center"
         >
-          <button 
+          <button
             onClick={() => router.push('/shop')}
             className="group flex items-center gap-6 text-white uppercase text-[10px] tracking-[0.5em] font-bold cursor-pointer"
           >

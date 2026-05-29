@@ -52,9 +52,7 @@ export default function CollectionCarousel({
     };
 
     const isEven = index % 2 === 0;
-    const sectionBg = isEven 
-        ? "bg-gradient-to-b from-[#FDF0DF] via-[#FDFBF7] to-[#FCEAEF]" // Mix: Top Gold -> Middle Pearl -> Bottom Rose
-        : "bg-gradient-to-b from-[#FCEAEF] via-[#FDFBF7] to-[#FDF0DF]"; // Mix: Top Rose -> Middle Pearl -> Bottom Gold
+    const sectionBg = "bg-white";
 
     if (loading) {
         return (
@@ -69,7 +67,7 @@ export default function CollectionCarousel({
     }
 
     return (
-        <section className={`py-20 md:py-32 overflow-hidden relative ${sectionBg}`}>
+        <section className={`pt-4 pb-2 md:pt-6 md:pb-4 overflow-hidden relative ${sectionBg}`}>
             {/* Subtle Texture Overlay */}
             <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] pointer-events-none" />
             
@@ -86,10 +84,7 @@ export default function CollectionCarousel({
             <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8">
                     <div className="relative">
-                        <div className="flex items-center gap-4 mb-6">
-                            <div className="w-12 h-[1px] bg-[#C8A165]/50" />
-                            <span className="text-[10px] uppercase tracking-[0.4em] text-[#C8A165] font-bold">Edition 0{index + 1}</span>
-                        </div>
+
                         <motion.h2 
                             initial={{ opacity: 0, x: -20 }}
                             whileInView={{ opacity: 1, x: 0 }}
@@ -131,7 +126,7 @@ export default function CollectionCarousel({
 
                 <div
                     ref={containerRef}
-                    className="flex gap-8 overflow-x-auto pb-16 pt-4 snap-x snap-mandatory scrollbar-hide px-4 -mx-4 md:px-0 md:mx-0 mouse-wheel-scroll"
+                    className="flex gap-4 md:gap-5 xl:gap-6 overflow-x-auto pb-8 pt-4 snap-x snap-mandatory scrollbar-hide px-4 -mx-4 md:px-0 md:mx-0 mouse-wheel-scroll"
                     style={{ scrollbarWidth: "none" }}
                 >
                     <AnimatePresence>
@@ -142,7 +137,7 @@ export default function CollectionCarousel({
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: idx * 0.05 }}
-                                className="snap-center min-w-[280px] md:min-w-[340px]"
+                                className="snap-center w-[calc((100%-16px)/2)] sm:w-[calc((100%-2*16px)/3)] md:w-[calc((100%-3*20px)/4)] lg:w-[calc((100%-4*20px)/5)] xl:w-[calc((100%-5*24px)/6)] min-w-[140px] sm:min-w-[160px] md:min-w-[180px] xl:min-w-[160px] flex-shrink-0"
                             >
                                 <ProductCard product={product} variant="light" />
                             </motion.div>

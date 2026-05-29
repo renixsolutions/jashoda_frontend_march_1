@@ -38,7 +38,7 @@ const RotatingLogo = () => {
   ]
 
   return (
-    <div className="absolute bottom-6 left-6 md:bottom-10 md:left-24 z-[70] pointer-events-none w-20 h-20 md:w-36 md:h-36">
+    <div className="absolute bottom-6 left-6 md:bottom-10 md:left-12 z-[70] pointer-events-none w-20 h-20 md:w-36 md:h-36">
 
       {sparkles.map((s, i) => (
         <Sparkle key={i} {...s} />

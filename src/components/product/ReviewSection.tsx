@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Star, MessageSquare, CheckCircle2, AlertCircle, Upload, X, Film, Image as ImageIcon, Play } from "lucide-react";
+import { Star, MessageSquare, CheckCircle2, AlertCircle, Upload, X, Film, Image as ImageIcon, Play, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { toast } from "react-hot-toast";
 import { cn } from "@/lib/utils";
+
+
 
 export default function ReviewSection({ productId, horizontal = false }: { productId: string | number, horizontal?: boolean }) {
     const router = useRouter();
@@ -22,6 +24,59 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
     const [uploadedMedia, setUploadedMedia] = useState<{ url: string; type: string }[]>([]);
     const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: string } | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
+
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [isHovered, setIsHovered] = useState(false);
+    const scrollPosRef = useRef(0);
+
+    useEffect(() => {
+        // Only run auto-scroll if reviews are loaded and the user is not hovering/touching
+        if (loading || reviews.length === 0 || isHovered) return;
+        
+        // Ensure marquee only runs on mobile
+        if (window.innerWidth >= 768) return;
+
+        let animationFrameId: number;
+        const scrollAmount = 0.5; // Butter-smooth marquee speed
+
+        const autoScroll = () => {
+            if (!scrollRef.current) return;
+            const el = scrollRef.current;
+            
+            // We duplicated the content 4 times, so single set width is scrollWidth / 4
+            const singleSetWidth = el.scrollWidth / 4;
+
+            // Dynamically sync scrollPosRef if manual drag/scroll occurred
+            if (Math.abs(scrollPosRef.current - el.scrollLeft) > 15) {
+                scrollPosRef.current = el.scrollLeft;
+            }
+
+            scrollPosRef.current += scrollAmount;
+
+            if (scrollPosRef.current >= singleSetWidth) {
+                scrollPosRef.current -= singleSetWidth;
+                el.scrollLeft = scrollPosRef.current;
+            } else {
+                el.scrollLeft = scrollPosRef.current;
+            }
+            
+            animationFrameId = requestAnimationFrame(autoScroll);
+        };
+
+        animationFrameId = requestAnimationFrame(autoScroll);
+        return () => cancelAnimationFrame(animationFrameId);
+    }, [loading, reviews.length, isHovered]);
+
+    const scroll = (direction: "left" | "right") => {
+        if (scrollRef.current) {
+            const { scrollLeft } = scrollRef.current;
+            const offset = direction === "left" ? -400 : 400;
+            scrollRef.current.scrollTo({
+                left: scrollLeft + offset,
+                behavior: "smooth"
+            });
+        }
+    };
 
     useEffect(() => {
         fetchReviews();
@@ -114,7 +169,7 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
 
     // Dynamic stats computation
     const totalReviews = reviews.length;
-    const avgRatingNum = totalReviews > 0 
+    const avgRatingNum = totalReviews > 0
         ? reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / totalReviews
         : 0;
     const avgRatingFormatted = avgRatingNum.toFixed(1);
@@ -141,127 +196,53 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
     );
 
     return (
-        <div className="space-y-12 py-4 font-sans">
+        <div className="space-y-12 py-4 font-sans select-none">
             {/* Section Header */}
-            <div className="text-center max-w-xl mx-auto space-y-2">
-                <h2 className="text-2xl md:text-3xl font-black text-[#1E2856] uppercase tracking-wider">
+            <div className="text-center max-w-xl mx-auto space-y-3">
+                <h2 className="text-3xl md:text-4xl font-serif italic font-light text-[#31111B] tracking-wider uppercase">
                     Customer Reviews
                 </h2>
-                <div className="w-16 h-1 bg-[#832729] mx-auto rounded-full"></div>
-                <p className="text-sm text-gray-500 font-medium">
+                <div className="w-12 h-[1px] bg-[#D4AF37] mx-auto"></div>
+                <p className="text-xs text-gray-500 font-sans tracking-widest uppercase">
                     Real photos and verified experiences from our clients
                 </p>
             </div>
 
-            {/* Premium Summary & Rating Dashboard Card */}
-            <div className="bg-[#FDFBF7] border border-[#E5D3B3]/40 rounded-3xl p-6 md:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                
-                {/* Left: Overall Big Score */}
-                <div className="md:col-span-3 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-[#E5D3B3]/30 pb-6 md:pb-0 md:pr-6">
-                    <span className="text-5xl md:text-6xl font-black text-[#1E2856] tracking-tight">
-                        {avgRatingFormatted}
-                    </span>
-                    <div className="flex gap-1 mt-2">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                            <Star 
-                                key={star} 
-                                className={cn(
-                                    "w-4 h-4",
-                                    star <= Math.round(avgRatingNum) 
-                                        ? "text-orange-400 fill-orange-400" 
-                                        : "text-gray-300"
-                                )} 
-                            />
-                        ))}
-                    </div>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-2">
-                        {totalReviews} {totalReviews === 1 ? 'Review' : 'Reviews'}
-                    </span>
-                </div>
 
-                {/* Center: Rating Distribution Bars (Informational Display) */}
-                <div className="md:col-span-6 space-y-2.5">
-                    {ratingCounts.map((item) => (
-                        <div
-                            key={item.stars}
-                            className="w-full flex items-center gap-3 text-left"
-                        >
-                            <span className="w-8 text-xs font-bold text-gray-600 flex items-center gap-1 shrink-0">
-                                {item.stars} <Star className="w-3 h-3 fill-current text-gray-400" />
-                            </span>
-                            <div className="flex-1 h-2 bg-gray-200/80 rounded-full overflow-hidden relative">
-                                <div 
-                                    className="h-full bg-[#832729] rounded-full transition-all duration-1000 ease-out"
-                                    style={{ width: `${item.percentage}%` }}
-                                ></div>
-                            </div>
-                            <span className="w-10 text-right text-xs font-semibold text-gray-400 shrink-0">
-                                {item.percentage}%
-                            </span>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Right: Actions Prompt */}
-                <div className="md:col-span-3 flex flex-col items-center justify-center text-center bg-white/80 p-5 rounded-2xl border border-[#E5D3B3]/20 shadow-xs">
-                    <span className="text-xs font-bold text-gray-700 mb-1">Purchased this item?</span>
-                    <p className="text-[11px] text-gray-400 mb-3">Your feedback guides our artisans</p>
-                    
-                    {!showForm && eligibility?.eligible ? (
-                        <Button 
-                            onClick={() => setShowForm(true)}
-                            className="w-full bg-[#832729] text-white hover:bg-[#6b1f21] py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-sm transition-all duration-300 hover:shadow-md"
-                        >
-                            Write a Review
-                        </Button>
-                    ) : (
-                        <div className="w-full">
-                            {!showForm && (
-                                <Button 
-                                    onClick={() => setShowForm(true)}
-                                    className="w-full bg-[#832729] text-white hover:bg-[#6b1f21] py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-sm transition-all duration-300 hover:shadow-md"
-                                >
-                                    Write Review
-                                </Button>
-                            )}
-                        </div>
-                    )}
-                </div>
-            </div>
 
             {/* Eligibility Context Notices */}
             {!showForm && eligibility && !eligibility.eligible && (
                 <div className="animate-in fade-in duration-300">
                     {eligibility.reason === 'purchase_required' && (
-                        <div className="bg-amber-50/80 border border-amber-200/60 p-4 rounded-2xl flex items-center gap-3 text-amber-900 text-xs font-medium max-w-xl mx-auto shadow-xs">
+                        <div className="bg-amber-50/50 border border-[#C5A059]/25 p-4 rounded-2xl flex items-center gap-3 text-amber-900 text-[11px] font-medium max-w-xl mx-auto shadow-xs font-sans">
                             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                            <p>Exclusive access: Only verified purchasers of this item can submit a public review.</p>
+                            <p className="uppercase tracking-wider">Exclusive access: Only verified purchasers of this item can submit a public review.</p>
                         </div>
                     )}
                     {eligibility.reason === 'login_required' && (
-                        <div className="bg-blue-50/80 border border-blue-200/60 p-4 rounded-2xl flex items-center gap-3 text-blue-900 text-xs font-medium max-w-xl mx-auto shadow-xs">
-                            <AlertCircle className="w-4 h-4 text-blue-600 shrink-0" />
-                            <p>Please sign in to your Jashoda account to post a certified customer review.</p>
+                        <div className="bg-[#FCFAF6] border border-[#C5A059]/25 p-4 rounded-2xl flex items-center gap-3 text-[#31111B] text-[11px] font-medium max-w-xl mx-auto shadow-xs font-sans">
+                            <AlertCircle className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                            <p className="uppercase tracking-wider">Please sign in to your Jashoda account to post a certified customer review.</p>
                         </div>
                     )}
                     {eligibility.reason === 'already_reviewed' && (
-                        <div className="bg-green-50/80 border border-green-200/60 p-4 rounded-2xl flex items-center gap-3 text-green-900 text-xs font-medium max-w-xl mx-auto shadow-xs">
+                        <div className="bg-green-50/50 border border-green-200/60 p-4 rounded-2xl flex items-center gap-3 text-green-900 text-[11px] font-medium max-w-xl mx-auto shadow-xs font-sans">
                             <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                            <p>You have successfully submitted your review for this masterpiece. Thank you!</p>
+                            <p className="uppercase tracking-wider">You have successfully submitted your review for this masterpiece. Thank you!</p>
                         </div>
                     )}
                 </div>
             )}
 
             {/* Expansible Write Review Form Container */}
-            {showForm && (
-                <form onSubmit={handleSubmit} className="bg-white border-2 border-[#832729]/10 p-6 md:p-8 rounded-3xl space-y-6 shadow-xl shadow-[#832729]/5 animate-in fade-in slide-in-from-top-4 duration-400 max-w-3xl mx-auto">
+             {showForm && eligibility?.eligible && (
+                <form onSubmit={handleSubmit} className="bg-white border border-[#C5A059]/20 p-6 md:p-8 rounded-3xl space-y-6 shadow-[0_12px_40px_rgba(49,17,27,0.06)] animate-in fade-in slide-in-from-top-4 duration-400 max-w-3xl mx-auto">
                     <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                        <h4 className="font-bold text-[#1E2856] text-base uppercase tracking-wider">Craft Your Experience</h4>
-                        <button 
-                            type="button" 
+                        <h4 className="font-serif italic font-bold text-[#31111B] text-base uppercase tracking-wider">Craft Your Experience</h4>
+                        <button
+                            type="button"
                             onClick={() => setShowForm(false)}
-                            className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                            className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -269,7 +250,7 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
 
                     {/* Star Selector */}
                     <div className="space-y-2 text-center">
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest">Select Overall Rating</label>
+                        <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest font-sans">Select Overall Rating</label>
                         <div className="flex justify-center gap-3">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <button
@@ -278,13 +259,13 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
                                     onClick={() => setRating(star)}
                                     onMouseEnter={() => setHover(star)}
                                     onMouseLeave={() => setHover(0)}
-                                    className="p-2 focus:outline-none transition-all duration-150 hover:scale-110 active:scale-95"
+                                    className="p-2 focus:outline-none transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer"
                                 >
-                                    <Star 
+                                    <Star
                                         className={cn(
                                             "w-10 h-10 transition-colors duration-200",
-                                            (hover || rating) >= star 
-                                                ? "text-orange-400 fill-orange-400 drop-shadow-sm" 
+                                            (hover || rating) >= star
+                                                ? "text-[#D4AF37] fill-[#D4AF37] drop-shadow-[0_1px_4px_rgba(212,175,55,0.3)]"
                                                 : "text-gray-200"
                                         )}
                                     />
@@ -292,7 +273,7 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
                             ))}
                         </div>
                         {rating > 0 && (
-                            <span className="inline-block px-3 py-1 bg-orange-50 text-orange-700 text-[11px] font-bold rounded-full border border-orange-100 animate-in zoom-in-95 duration-200">
+                            <span className="inline-block px-3 py-1 bg-amber-50/50 text-[#C5A059] text-[10px] font-bold tracking-widest uppercase rounded-full border border-[#C5A059]/20 animate-in zoom-in-95 duration-200">
                                 {rating} out of 5 Stars
                             </span>
                         )}
@@ -300,24 +281,24 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
 
                     {/* Review Description Textarea */}
                     <div className="space-y-2">
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">Detailed Description</label>
+                        <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider font-sans">Detailed Description</label>
                         <textarea
                             value={comment}
                             onChange={(e) => setComment(e.target.value)}
                             placeholder="Share specific details on craftsmanship, comfort, finishing, and packaging..."
-                            className="w-full min-h-[130px] p-4 rounded-2xl border border-gray-200 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-4 focus:ring-[#832729]/10 focus:border-[#832729] outline-none transition-all resize-none shadow-xs bg-gray-50/50 focus:bg-white"
+                            className="w-full min-h-[130px] p-4 rounded-2xl border border-gray-200 text-xs text-gray-800 placeholder:text-gray-400 focus:ring-4 focus:ring-[#31111B]/5 focus:border-[#31111B] outline-none transition-all resize-none shadow-xs bg-gray-50/30 focus:bg-white"
                             required
                         />
                     </div>
 
                     {/* Multi-Media Uploader Grid */}
-                    <div className="space-y-2 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <div className="space-y-2 bg-[#FCFAF6] p-4 rounded-2xl border border-[#C5A059]/15">
                         <div className="flex justify-between items-center">
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                                <ImageIcon className="w-3.5 h-3.5 text-[#832729]" />
+                            <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider font-sans flex items-center gap-1.5">
+                                <ImageIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
                                 Attach Media
                             </label>
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded border border-gray-200/60">
+                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded border border-gray-200/60">
                                 {uploadedMedia.length} / 5 items
                             </span>
                         </div>
@@ -337,7 +318,7 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
                                     <button
                                         type="button"
                                         onClick={() => removeMedia(index)}
-                                        className="absolute top-1 right-1 bg-red-600 text-white p-1 rounded-full opacity-90 hover:opacity-100 transition-all scale-90 hover:scale-100 shadow-md"
+                                        className="absolute top-1 right-1 bg-red-600 text-white p-1 rounded-full opacity-90 hover:opacity-100 transition-all scale-90 hover:scale-100 shadow-md cursor-pointer"
                                     >
                                         <X className="w-3 h-3" />
                                     </button>
@@ -345,12 +326,12 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
                             ))}
 
                             {uploadedMedia.length < 5 && (
-                                <label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-[#832729] hover:bg-[#832729]/5 transition-all group bg-white">
-                                    <Upload className="w-6 h-6 text-gray-400 group-hover:text-[#832729] transition-colors mb-1" />
-                                    <span className="text-[9px] font-bold text-gray-500 uppercase group-hover:text-[#832729] transition-colors">Select File</span>
+                                <label className="aspect-square flex flex-col items-center justify-center border border-dashed border-[#C5A059]/40 rounded-xl cursor-pointer hover:border-[#31111B] hover:bg-[#31111B]/5 transition-all group bg-white">
+                                    <Upload className="w-6 h-6 text-gray-400 group-hover:text-[#31111B] transition-colors mb-1" />
+                                    <span className="text-[9px] font-bold text-gray-500 uppercase group-hover:text-[#31111B] transition-colors">Select File</span>
                                     <input
                                         type="file"
-                                        accept="image/*,video/*"
+                                        accept="image/*,video/*,.heic,.heif"
                                         multiple
                                         className="hidden"
                                         onChange={handleFileSelect}
@@ -362,29 +343,29 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
 
                         {uploading && (
                             <div className="flex items-center gap-2 pt-2 animate-pulse">
-                                <div className="w-3 h-3 bg-[#832729] rounded-full animate-ping"></div>
-                                <p className="text-xs text-[#832729] font-bold">Uploading files securely...</p>
+                                <div className="w-3 h-3 bg-[#D4AF37] rounded-full animate-ping"></div>
+                                <p className="text-[10px] text-[#31111B] font-bold uppercase tracking-widest">Uploading files securely...</p>
                             </div>
                         )}
-                        <p className="text-[10px] text-gray-400 leading-tight">
-                            Support images (JPG, PNG) or short review videos up to 20MB. Highlight closeups of jewelry setting and polish.
+                        <p className="text-[9px] text-gray-400 leading-normal uppercase tracking-wider pt-1">
+                            Supports images (JPG, PNG) or short review videos up to 20MB. Highlight closeups of jewelry setting and polish.
                         </p>
                     </div>
 
                     {/* Actions */}
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button 
+                        <Button
                             type="button"
                             variant="outline"
                             onClick={() => setShowForm(false)}
-                            className="rounded-xl px-6 font-bold text-xs"
+                            className="rounded-xl px-6 font-bold text-xs uppercase tracking-widest cursor-pointer border-gray-200 hover:bg-gray-50"
                         >
                             Cancel
                         </Button>
-                        <Button 
+                        <Button
                             type="submit"
                             disabled={submitting || rating === 0}
-                            className="bg-[#832729] text-white hover:bg-[#6b1f21] px-8 py-5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#832729]/20 transition-all duration-300"
+                            className="bg-[#31111B] text-[#D4AF37] border border-[#C5A059]/20 hover:bg-[#4a1825] px-8 py-5 rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-[#31111B]/10 transition-all duration-300 cursor-pointer"
                         >
                             {submitting ? 'Submitting Review...' : 'Post Authenticated Review'}
                         </Button>
@@ -392,189 +373,262 @@ export default function ReviewSection({ productId, horizontal = false }: { produ
                 </form>
             )}
 
-            {/* High-End Review Cards Grid/List */}
-            <div className={cn(
-                horizontal 
-                    ? "flex overflow-x-auto gap-6 no-scrollbar pb-6 -mx-4 px-4" 
-                    : "grid grid-cols-1 md:grid-cols-2 gap-6"
-            )}>
-                {displayedReviews.length > 0 ? (
-                    displayedReviews.map((review, idx) => (
-                        <div 
-                            key={idx} 
-                            className={cn(
-                                "bg-white border border-gray-100/80 rounded-3xl p-6 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group relative overflow-hidden",
-                                horizontal ? "min-w-[320px] md:min-w-[400px] max-w-[420px]" : "w-full"
-                            )}
-                        >
-                            {/* Accent line top border */}
-                            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#E5D3B3]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            {/* Beautiful Premium Clutch-Style Review Slider */}
+            <div className="w-full relative py-2">
+                <div
+                    ref={scrollRef}
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
+                    onTouchStart={() => setIsHovered(true)}
+                    onTouchEnd={() => setIsHovered(false)}
+                    className="flex overflow-x-auto gap-6 no-scrollbar pb-8 -mx-4 px-4"
+                    style={{ WebkitOverflowScrolling: "touch" }}
+                >
+                    {/* Render 4 copies for seamless infinite scroll on mobile, but hide copies on desktop */}
+                    {[0, 1, 2, 3].map((copyIdx) => (
+                        <React.Fragment key={`copy-${copyIdx}`}>
+                            {/* 1. Jashoda Jewels Brand Trust Card */}
+                            <div className={cn(
+                                "min-w-[260px] md:min-w-[340px] max-w-[280px] md:max-w-[350px] h-[320px] md:h-[400px] rounded-[32px] bg-gradient-to-b from-[#FFFDF0] via-[#FFCD4B] to-[#FF8E00] p-6 md:p-8 flex flex-col justify-between shadow-[0_20px_50px_rgba(255,142,0,0.15)] relative overflow-hidden shrink-0 group",
+                                copyIdx > 0 ? "md:hidden" : ""
+                            )}>
+                                {/* Micro gold flakes background accent */}
+                                <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_20%,transparent_20%)] [background-size:16px_16px]"></div>
+                                
+                                <div className="space-y-3 md:space-y-4 relative z-10 text-center flex flex-col items-center">
+                                    <span className="text-[9px] md:text-[10px] font-sans font-extrabold uppercase tracking-[0.3em] text-[#804c00]">Masterpieces</span>
+                                    <h3 className="text-2xl md:text-3xl font-serif font-black text-gray-900 tracking-wide mt-1 md:mt-2">Jashoda</h3>
+                                    <div className="flex gap-1 mt-1 md:mt-2 justify-center">
+                                        {[1, 2, 3, 4, 5].map((s) => (
+                                            <Star key={s} className="w-4 h-4 md:w-5 md:h-5 text-[#FF5C5C] fill-[#FF5C5C]" />
+                                        ))}
+                                    </div>
+                                </div>
 
-                            <div className="space-y-4">
-                                {/* Card Header */}
-                                <div className="flex justify-between items-start gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#1E2856] to-[#2c3a7a] flex items-center justify-center text-white font-bold text-sm shadow-inner shrink-0">
-                                            {review.user_name?.[0] || 'U'}
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="font-bold text-gray-900 text-sm tracking-tight">
-                                                    {review.user_name || 'Verified Customer'}
-                                                </span>
+                                <div className="flex flex-col items-center justify-center relative z-10">
+                                    {eligibility?.eligible ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowForm(true)}
+                                            className="px-6 py-3 md:px-8 md:py-3.5 bg-black hover:bg-gray-900 text-white rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
+                                        >
+                                            Write a Review
+                                        </button>
+                                    ) : (
+                                        <span className="px-4 py-2 md:px-6 md:py-2.5 bg-black/5 text-gray-900/60 rounded-full text-[8px] md:text-[9px] font-bold uppercase tracking-widest border border-black/5 font-sans">
+                                            Verified Purchases Only
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-col items-center relative z-10 mt-2">
+                                    <div className="flex items-center gap-1.5 justify-center">
+                                        <span className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-black flex items-center justify-center text-white font-serif font-extrabold text-[8px] md:text-[10px]">J</span>
+                                        <span className="text-[10px] md:text-xs font-bold text-gray-900 uppercase tracking-widest">
+                                            {totalReviews} Verified {totalReviews === 1 ? 'Review' : 'Reviews'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 2. Review Cards */}
+                            {reviews.length > 0 ? (
+                                reviews.map((review, idx) => {
+                                    const hasMedia = review.media && review.media.length > 0;
+                                    
+                                    if (hasMedia) {
+                                        return (
+                                            <div
+                                                key={`review-${copyIdx}-${idx}`}
+                                                className={cn(
+                                                    "min-w-[260px] md:min-w-[380px] max-w-[280px] md:max-w-[400px] h-[320px] md:h-[400px] rounded-[32px] relative shrink-0 overflow-hidden shadow-[0_15px_45px_rgba(49,17,27,0.08)] border border-white/5 transition-all duration-700 group hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(49,17,27,0.15)]",
+                                                    copyIdx > 0 ? "md:hidden" : ""
+                                                )}
+                                            >
+                                                {/* Background Media covering 100% of card */}
+                                                {review.media[0].type === 'video' ? (
+                                                    <video 
+                                                        src={api.getMediaUrl(review.media[0].url)} 
+                                                        className="absolute inset-0 w-full h-full object-cover rounded-[32px]" 
+                                                        autoPlay 
+                                                        muted 
+                                                        loop 
+                                                        playsInline 
+                                                    />
+                                                ) : (
+                                                    <img 
+                                                        src={api.getMediaUrl(review.media[0].url)} 
+                                                        alt="Review background" 
+                                                        className="absolute inset-0 w-full h-full object-cover rounded-[32px] transition-transform duration-[1200ms] ease-out group-hover:scale-105" 
+                                                    />
+                                                )}
+                                                
+                                                {/* Seamless Luxury Brand Vignette Gradient (fades from transparent-plum to deep rich brand-plum) */}
+                                                <div className="absolute inset-0 bg-gradient-to-b from-[#31111B]/10 via-[#31111B]/50 to-[#1d070f]/98 rounded-[32px] z-1 transition-all duration-500 group-hover:via-[#31111B]/40 group-hover:to-[#120308]/100"></div>
+
+                                                {/* Floating Glass Top Bar */}
+                                                <div className="absolute top-4 left-4 right-4 md:top-6 md:left-6 md:right-6 z-10 flex justify-between items-center bg-black/25 backdrop-blur-md px-3 py-2 md:px-4 md:py-2.5 rounded-full border border-white/10 shadow-xs">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="w-4 h-4 md:w-4.5 md:h-4.5 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#31111B] font-serif font-extrabold text-[7px] md:text-[8px] shrink-0">J</span>
+                                                        <div className="flex gap-0.5">
+                                                            {[...Array(5)].map((_, i) => (
+                                                                <Star key={i} className={cn("w-2.5 h-2.5 md:w-3 md:h-3", i < review.rating ? "text-[#FFD700] fill-[#FFD700]" : "text-white/20")} />
+                                                            ))}
+                                                        </div>
+                                                        <span className="text-[9px] md:text-[10px] font-bold text-white ml-0.5">{Number(review.rating).toFixed(1)}</span>
+                                                    </div>
+                                                    {review.is_verified_purchase && (
+                                                        <span className="text-[6px] md:text-[7px] bg-[#D4AF37] text-[#31111B] px-2 py-1 md:px-2.5 md:py-1 rounded-full font-bold uppercase tracking-wider shadow-2xs">
+                                                            Verified
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {/* Seamless Text overlay on bottom */}
+                                                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-8 z-10 space-y-3 md:space-y-4 flex flex-col justify-end h-[180px] md:h-[210px]">
+                                                    {/* Luxury italicized quote */}
+                                                    <p className="text-white/95 leading-relaxed text-[11px] md:text-sm font-serif italic line-clamp-3 pl-1 select-none">
+                                                        "{review.review_description}"
+                                                    </p>
+                                                    
+                                                    {/* Subtle golden divider line */}
+                                                    <div className="h-[1px] bg-[#C5A059]/20 w-full"></div>
+                                                    
+                                                    <div className="flex justify-between items-center">
+                                                        <div className="space-y-0.5">
+                                                            <h5 className="font-bold text-[#D4AF37] text-[10px] md:text-[11px] tracking-widest uppercase">{review.user_name || 'Verified Client'}</h5>
+                                                            <p className="text-[7px] md:text-[8px] font-sans text-white/40 uppercase tracking-[0.2em] font-medium">
+                                                                Verified Buyer • {new Date(review.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+                                                            </p>
+                                                        </div>
+                                                        
+                                                        {/* Action to view media fullscreen in lightbox overlay */}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedMedia(review.media[0])}
+                                                            className="w-7 h-7 md:w-9 md:h-9 rounded-full border border-white/25 shadow-lg cursor-pointer hover:scale-105 active:scale-95 transition-all bg-white/10 flex items-center justify-center text-white shrink-0 hover:bg-[#D4AF37] hover:text-[#31111B] hover:border-transparent backdrop-blur-md"
+                                                        >
+                                                            <Maximize2 className="w-3 h-3 md:w-3.5 md:h-3.5 stroke-[2.5px]" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    }
+
+                                    // Text-only standard luxury card
+                                    return (
+                                        <div
+                                            key={`review-${copyIdx}-${idx}`}
+                                            className={cn(
+                                                "min-w-[260px] md:min-w-[380px] max-w-[280px] md:max-w-[400px] h-[320px] md:h-[400px] rounded-[32px] bg-[#F4F5F6] p-6 md:p-8 flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.02)] border border-gray-100/50 relative shrink-0 hover:shadow-[0_20px_50px_rgba(49,17,27,0.06)] transition-all duration-500 group hover:scale-[1.02]",
+                                                copyIdx > 0 ? "md:hidden" : ""
+                                            )}
+                                        >
+                                            {/* Top Header */}
+                                            <div className="flex justify-between items-center">
+                                                <div className="flex items-center gap-1.5 md:gap-2">
+                                                    <span className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-[#31111B] flex items-center justify-center text-[#D4AF37] font-serif font-extrabold text-[8px] md:text-[9px] shrink-0">J</span>
+                                                    <div className="flex gap-0.5">
+                                                        {[...Array(5)].map((_, i) => (
+                                                            <Star key={i} className={cn("w-2.5 h-2.5 md:w-3.5 md:h-3.5", i < review.rating ? "text-[#FF5C5C] fill-[#FF5C5C]" : "text-gray-200")} />
+                                                        ))}
+                                                    </div>
+                                                    <span className="text-[10px] md:text-xs font-bold text-gray-800 ml-1">{Number(review.rating).toFixed(1)}</span>
+                                                </div>
                                                 {review.is_verified_purchase && (
-                                                    <span className="flex items-center gap-1 text-[9px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-widest border border-green-100">
-                                                        <CheckCircle2 className="w-2.5 h-2.5" /> Verified
+                                                    <span className="text-[7px] md:text-[8px] bg-green-100/60 text-green-700 px-2 py-1 md:px-2.5 md:py-1 rounded-full font-bold uppercase tracking-wider shrink-0">
+                                                        Verified
                                                     </span>
                                                 )}
                                             </div>
-                                            {/* Stars */}
-                                            <div className="flex gap-0.5 mt-1">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star 
-                                                        key={i} 
-                                                        className={cn(
-                                                            "w-3 h-3",
-                                                            i < review.rating ? "text-orange-400 fill-orange-400" : "text-gray-200"
-                                                        )} 
-                                                    />
-                                                ))}
+
+                                            {/* Quote Content */}
+                                            <div className="flex-1 flex flex-col justify-center py-4 md:py-6 select-none">
+                                                <p className="text-[#31111B] leading-relaxed text-xs md:text-sm lg:text-lg font-serif italic line-clamp-8 pl-1">
+                                                    "{review.review_description}"
+                                                </p>
                                             </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <span className="text-[11px] font-medium text-gray-400 shrink-0 pt-0.5">
-                                        {new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
-                                    </span>
-                                </div>
 
-                                {/* Review Quote Content */}
-                                <p className="text-gray-600 leading-relaxed text-sm italic font-serif">
-                                    "{review.review_description}"
-                                </p>
-                            </div>
-
-                            {/* Attached Media Grid inside Review Card */}
-                            {review.media && review.media.length > 0 && (
-                                <div className="flex flex-wrap gap-2 pt-4 mt-3 border-t border-gray-50">
-                                    {review.media.map((item: any, mIdx: number) => (
-                                        <div 
-                                            key={mIdx} 
-                                            onClick={() => setSelectedMedia(item)}
-                                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-gray-100 shadow-xs relative group/media cursor-pointer bg-gray-50 shrink-0"
-                                        >
-                                            {item.type === 'video' ? (
-                                                <div className="w-full h-full relative bg-gray-900">
-                                                    <video 
-                                                        src={api.getMediaUrl(item.url)} 
-                                                        className="w-full h-full object-cover opacity-80 group-hover/media:opacity-100 transition-opacity"
-                                                        muted
-                                                        playsInline
-                                                    />
-                                                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center group-hover/media:bg-black/40 transition-all">
-                                                        <Play className="w-6 h-6 text-white fill-white shadow-md transform group-hover/media:scale-110 transition-transform" />
-                                                    </div>
-                                                    <span className="absolute bottom-1 right-1 text-[8px] font-bold text-white bg-black/60 px-1 rounded">
-                                                        VIDEO
-                                                    </span>
+                                            {/* Footer (Name & Details) */}
+                                            <div className="flex justify-between items-end border-t border-gray-200/50 pt-3 md:pt-4 mt-2">
+                                                <div className="space-y-1">
+                                                    <h5 className="font-bold text-gray-900 text-[10px] md:text-xs tracking-widest uppercase">{review.user_name || 'Verified Client'}</h5>
+                                                    <p className="text-[8px] md:text-[9px] font-sans text-gray-400 uppercase tracking-widest font-medium">
+                                                        Verified Buyer • {new Date(review.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+                                                    </p>
                                                 </div>
-                                            ) : (
-                                                <img 
-                                                    src={api.getMediaUrl(item.url)} 
-                                                    alt="Review photo thumbnail" 
-                                                    className="w-full h-full object-cover group-hover/media:scale-110 transition-transform duration-500" 
-                                                />
-                                            )}
-                                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/media:opacity-100 transition-opacity bg-black/10 backdrop-blur-xs">
-                                                <ImageIcon className="w-4 h-4 text-white drop-shadow-sm" />
                                             </div>
                                         </div>
-                                    ))}
+                                    );
+                                })
+                            ) : (
+                                <div className={cn(
+                                    "min-w-[260px] md:min-w-[380px] max-w-[280px] md:max-w-[400px] h-[320px] md:h-[400px] rounded-[32px] bg-[#F4F5F6] p-6 md:p-8 flex flex-col justify-center items-center text-center border border-gray-100/50 relative shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.02)]",
+                                    copyIdx > 0 ? "md:hidden" : ""
+                                )}>
+                                    <div className="w-10 h-10 md:w-12 md:h-12 bg-white rounded-full flex items-center justify-center mb-2 md:mb-3 shadow-xs border border-gray-200/30">
+                                        <MessageSquare className="w-4 h-4 md:w-5 md:h-5 text-gray-300" />
+                                    </div>
+                                    <h5 className="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-widest">No reviews yet</h5>
+                                    <p className="text-[9px] md:text-[11px] text-gray-400 mt-1 max-w-[240px] uppercase tracking-wider leading-relaxed">
+                                        Be the first verified buyer to leave feedback for this masterpiece!
+                                    </p>
                                 </div>
                             )}
-                        </div>
-                    ))
-                ) : (
-                    <div className="col-span-full text-center py-16 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
-                            <MessageSquare className="w-5 h-5 text-gray-300" />
-                        </div>
-                        <h5 className="text-sm font-bold text-gray-700">No reviews yet</h5>
-                        <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">
-                            Be the first verified buyer to upload photos and leave feedback!
-                        </p>
-                    </div>
-                )}
-            </div>
+                        </React.Fragment>
+                    ))}
+                </div>
 
-            {/* Premium Pagination Controls (Displayed automatically when reviews > 5) */}
-            {totalPages > 1 && (
-                <div className="flex justify-center items-center gap-2 pt-6 border-t border-gray-100/80 animate-in fade-in duration-300">
+                {/* Left/Right scroll navigation arrows under the slider */}
+                <div className="flex justify-center items-center gap-3 pt-4">
                     <button
-                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                        disabled={currentPage === 1}
-                        className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 disabled:opacity-30 hover:bg-gray-50 transition-all cursor-pointer disabled:cursor-default"
+                        type="button"
+                        onClick={() => scroll('left')}
+                        className="w-10 h-10 rounded-full border border-gray-200/80 flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all cursor-pointer shadow-xs bg-white"
                     >
-                        Previous
+                        <ChevronLeft className="w-4 h-4 text-gray-600" />
                     </button>
-                    
-                    <div className="flex gap-1.5 items-center bg-gray-50 p-1 rounded-xl border border-gray-100">
-                        {[...Array(totalPages)].map((_, i) => (
-                            <button
-                                key={i}
-                                onClick={() => setCurrentPage(i + 1)}
-                                className={cn(
-                                    "w-8 h-8 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer",
-                                    currentPage === i + 1
-                                        ? "bg-[#1E2856] text-white shadow-xs"
-                                        : "text-gray-600 hover:bg-gray-100"
-                                )}
-                            >
-                                {i + 1}
-                            </button>
-                        ))}
-                    </div>
-
                     <button
-                        onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                        disabled={currentPage === totalPages}
-                        className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 disabled:opacity-30 hover:bg-gray-50 transition-all cursor-pointer disabled:cursor-default"
+                        type="button"
+                        onClick={() => scroll('right')}
+                        className="w-10 h-10 rounded-full border border-gray-200/80 flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all cursor-pointer shadow-xs bg-white"
                     >
-                        Next
+                        <ChevronRight className="w-4 h-4 text-gray-600" />
                     </button>
                 </div>
-            )}
+            </div>
 
             {/* Elite Media Lightbox Overlay */}
             {selectedMedia && (
-                <div 
+                <div
                     className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 md:p-10 animate-in fade-in duration-300"
                     onClick={() => setSelectedMedia(null)}
                 >
-                    <button 
+                    <button
                         className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors p-2 bg-white/10 rounded-full hover:bg-white/20"
                         onClick={() => setSelectedMedia(null)}
                         aria-label="Close Lightbox"
                     >
                         <X className="w-6 h-6" />
                     </button>
-                    
-                    <div 
+
+                    <div
                         className="relative max-w-5xl w-full max-h-full flex items-center justify-center"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {selectedMedia.type === 'video' ? (
-                            <video 
-                                src={api.getMediaUrl(selectedMedia.url)} 
+                            <video
+                                src={api.getMediaUrl(selectedMedia.url)}
                                 className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl border border-white/10"
                                 controls
                                 autoPlay
                                 playsInline
                             />
                         ) : (
-                            <img 
-                                src={api.getMediaUrl(selectedMedia.url)} 
-                                alt="Expanded view" 
+                            <img
+                                src={api.getMediaUrl(selectedMedia.url)}
+                                alt="Expanded view"
                                 className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
                             />
                         )}

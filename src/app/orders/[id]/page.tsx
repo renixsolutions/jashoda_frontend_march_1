@@ -101,7 +101,13 @@ export default function OrderDetailsPage() {
                                 Download Invoice
                             </Button>
                         </Link>
-                        <Button className="bg-[#1E2856] text-white hover:bg-[#151b3b]">
+                        <Button 
+                            onClick={() => {
+                                const text = encodeURIComponent(`Hello Jashoda Support, I need assistance with my Order #${order.id} (Order Number: ${order.order_number}).`);
+                                window.open(`https://wa.me/919098567944?text=${text}`, '_blank');
+                            }}
+                            className="bg-[#1E2856] text-white hover:bg-[#151b3b]"
+                        >
                             Support
                         </Button>
                     </div>
@@ -257,7 +263,13 @@ export default function OrderDetailsPage() {
                         <div className="bg-[#1E2856] p-6 rounded-2xl shadow-lg text-white">
                             <h3 className="font-serif text-lg mb-2">Need Assistance?</h3>
                             <p className="text-xs text-white/70 mb-6">Our jewelry experts are here to help you with any questions regarding your order.</p>
-                            <Button className="w-full bg-[#F2D7A1] text-[#1E2856] hover:bg-white border-none font-bold">
+                            <Button 
+                                onClick={() => {
+                                    const text = encodeURIComponent(`Hello Jashoda Support, I would like to speak with a jewelry expert regarding my Order #${order.id}.`);
+                                    window.open(`https://wa.me/919098567944?text=${text}`, '_blank');
+                                }}
+                                className="w-full bg-[#F2D7A1] text-[#1E2856] hover:bg-white border-none font-bold"
+                            >
                                 Contact Expert
                             </Button>
                         </div>

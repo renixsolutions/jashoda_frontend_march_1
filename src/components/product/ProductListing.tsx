@@ -155,7 +155,7 @@ export default function ProductListing() {
                         variants={container}
                         initial="hidden"
                         animate="show"
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+                        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-5 md:gap-x-5 md:gap-y-7"
                     >
                         {products.map((product) => (
                             <motion.div key={product.id} variants={item}>
