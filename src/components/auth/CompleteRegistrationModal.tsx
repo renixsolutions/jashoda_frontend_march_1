@@ -11,7 +11,7 @@ interface CompleteRegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   tempToken: string;
-  phone: string;
+  email: string;
   onComplete: () => void;
 }
 
@@ -19,14 +19,13 @@ export default function CompleteRegistrationModal({
   isOpen,
   onClose,
   tempToken,
-  phone,
+  email,
   onComplete,
 }: CompleteRegistrationModalProps) {
   const { login } = useAuth();
   const [formData, setFormData] = useState({
     title: '',
     fullName: '',
-    email: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -40,22 +39,12 @@ export default function CompleteRegistrationModal({
       return;
     }
 
-    if (!formData.email.trim()) {
-      setError('Email is required');
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError('Please enter a valid email address');
-      return;
-    }
-
     setIsLoading(true);
     try {
       const response = await authApi.completeRegistration(tempToken, {
         title: formData.title || undefined,
         fullName: formData.fullName.trim(),
-        email: formData.email.trim().toLowerCase(),
+        email: email, // use the email verified by OTP
       });
 
       if (response.data?.token && response.data?.user) {
@@ -70,15 +59,6 @@ export default function CompleteRegistrationModal({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const formatPhone = (phoneNumber: string) => {
-    if (!phoneNumber) return '';
-    const cleaned = phoneNumber.replace(/\D/g, '');
-    if (cleaned.length === 13) {
-      return `+${cleaned.slice(0, 2)} ${cleaned.slice(2, 7)} ${cleaned.slice(7)}`;
-    }
-    return phoneNumber;
   };
 
   if (!isOpen) return null;
@@ -152,35 +132,13 @@ export default function CompleteRegistrationModal({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Mobile Number
-                  </label>
-                  <div className="flex gap-2">
-                    <select
-                      disabled
-                      className="px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
-                    >
-                      <option value="+91">+91</option>
-                    </select>
-                    <input
-                      type="tel"
-                      value={formatPhone(phone)}
-                      disabled
-                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Enter Email ID
+                    Email Address
                   </label>
                   <input
                     type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="Enter your email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#702540] focus:border-transparent bg-white text-gray-900 placeholder:text-gray-400"
-                    required
+                    value={email}
+                    disabled
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
                   />
                 </div>
 
@@ -226,4 +184,3 @@ export default function CompleteRegistrationModal({
     </AnimatePresence>
   );
 }
-

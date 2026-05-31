@@ -60,6 +60,15 @@ export default function CheckoutPage() {
     const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
     const [hasAgreed, setHasAgreed] = useState(false);
     const isMappingRef = React.useRef(false);
+    const idempotencyKeyRef = React.useRef<string>('');
+
+    React.useEffect(() => {
+        if (typeof window !== 'undefined' && window.crypto && window.crypto.randomUUID) {
+            idempotencyKeyRef.current = window.crypto.randomUUID();
+        } else {
+            idempotencyKeyRef.current = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        }
+    }, []);
 
     React.useEffect(() => {
         const fetchAddresses = async () => {
@@ -190,6 +199,13 @@ export default function CheckoutPage() {
             },
             theme: {
                 color: "#1E2856"
+            },
+            modal: {
+                ondismiss: function() {
+                    setIsProcessing(false);
+                    // Report abandonment
+                    ordersApi.reportPaymentFailed(orderId, "User closed the payment modal").catch(console.error);
+                }
             }
         };
 
@@ -198,6 +214,8 @@ export default function CheckoutPage() {
         rzp.on('payment.failed', function (response: any) {
             toast.error(response.error.description || "Payment failed!");
             setIsProcessing(false);
+            // Report actual payment failure
+            ordersApi.reportPaymentFailed(orderId, response.error.description || "Payment failed at gateway").catch(console.error);
         });
 
         rzp.open();
@@ -257,7 +275,7 @@ export default function CheckoutPage() {
             };
 
             // 2. Call API to place order
-            const response = await ordersApi.placeOrder(orderData);
+            const response = await ordersApi.placeOrder(orderData, idempotencyKeyRef.current);
 
             if (response.success) {
                 // 3. Handle COD vs Razorpay

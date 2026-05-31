@@ -132,7 +132,7 @@ export default function ProductListing() {
                         </h1>
                     </div>
 
-                    <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-gray-50">
+                    {/* <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-gray-50">
                         <span className="text-[#111827]/80 text-[10px] font-bold uppercase tracking-widest">Sort By:</span>
                         <div className="relative">
                             <select className="bg-white text-[#404040] border border-gray-100 rounded-lg px-4 py-2 text-[11px] font-bold appearance-none focus:outline-none cursor-pointer hover:border-[#111827] transition-all shadow-sm pr-9 h-9">
@@ -143,7 +143,7 @@ export default function ProductListing() {
                             </select>
                             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
                         </div>
-                    </div>
+                    </div> */}
                 </motion.div>
 
                 {/* Top Filters */}

@@ -10,11 +10,11 @@ import { useAuth } from '@/contexts/AuthContext';
 interface OtpModalProps {
   isOpen: boolean;
   onClose: () => void;
-  phone: string;
+  email: string;
   onOtpVerified: (data: { registered: boolean; token?: string; tempToken?: string; user?: any }) => void;
 }
 
-export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpModalProps) {
+export default function OtpModal({ isOpen, onClose, email, onOtpVerified }: OtpModalProps) {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -83,7 +83,7 @@ export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpM
     setIsLoading(true);
     setError('');
     try {
-      const response = await authApi.verifyOtp(phone, otpString);
+      const response = await authApi.verifyOtp(email, otpString);
       if (response.data) {
         onOtpVerified(response.data);
       }
@@ -100,7 +100,7 @@ export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpM
     setIsLoading(true);
     setError('');
     try {
-      await authApi.requestOtp(phone);
+      await authApi.requestOtp(email);
       setResendTimer(180);
       setOtp(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
@@ -117,7 +117,7 @@ export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpM
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  const maskedPhone = phone ? `******${phone.slice(-4)}` : '';
+  const maskedEmail = email ? email.replace(/^(.{1})(.*)(@.*)$/, (_, a, b, c) => a + b.replace(/./g, '*') + c) : '';
 
   if (!isOpen) return null;
 
@@ -141,18 +141,33 @@ export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpM
           className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex"
         >
           {/* Left Section - Promotional */}
-          <div className="hidden md:flex w-1/2 bg-gradient-to-br from-orange-100 to-orange-50 relative overflow-hidden">
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute top-10 left-10 w-20 h-20 bg-orange-300 rounded-full blur-2xl"></div>
-              <div className="absolute bottom-10 right-10 w-32 h-32 bg-orange-200 rounded-full blur-3xl"></div>
-            </div>
-            <div className="relative z-10 p-8 flex flex-col items-center justify-center text-center">
-              <div className="mb-6">
-                <div className="text-2xl font-bold text-gray-800 mb-2">Personalized</div>
-                <div className="text-4xl font-bold text-[#702540] mb-4">Curations</div>
-                <div className="w-32 h-1 bg-[#702540] mx-auto mb-4"></div>
+          <div className="hidden md:flex w-1/2 bg-[#fdfaf7] relative overflow-hidden border-r border-gray-100">
+            {/* Elegant Background Elements */}
+            <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-[#f9f0e8] to-transparent opacity-50"></div>
+            <div className="absolute bottom-0 right-0 w-64 h-64 bg-[#702540] rounded-full blur-[100px] opacity-5"></div>
+            
+            <div className="relative z-10 p-10 flex flex-col items-center justify-center text-center h-full w-full">
+              <div className="mb-10 flex justify-center transform hover:scale-105 transition-transform duration-500">
+                <img
+                  src="/jashoda-logo.png"
+                  alt="Jashoda Jewellers"
+                  className="w-48 sm:w-56 h-auto object-contain"
+                />
               </div>
-              <p className="text-gray-700 text-lg">Explore curations based on your interests</p>
+              
+              <div className="flex flex-col items-center space-y-4">
+                <div className="w-12 h-px bg-[#702540]/20"></div>
+                <div className="space-y-1">
+                  <p className="text-sm uppercase tracking-[0.2em] text-gray-500 font-medium">Verify Identity</p>
+                  <p className="text-2xl font-serif text-[#1E2856] tracking-wide">Secure Access</p>
+                </div>
+                <div className="w-12 h-px bg-[#702540]/20"></div>
+              </div>
+              
+              <div className="mt-12 bg-white/60 backdrop-blur-md rounded-2xl p-6 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] w-full max-w-xs">
+                <p className="text-sm text-gray-600 mb-2">We value your</p>
+                <p className="text-xl font-serif text-[#702540] font-semibold">Privacy & Security</p>
+              </div>
             </div>
           </div>
 
@@ -167,7 +182,7 @@ export default function OtpModal({ isOpen, onClose, phone, onOtpVerified }: OtpM
 
             <div className="flex-1 flex flex-col justify-center">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Verify with OTP</h2>
-              <p className="text-sm sm:text-base text-gray-600 mb-8">Sent to {maskedPhone}</p>
+              <p className="text-sm sm:text-base text-gray-600 mb-8">Sent to {maskedEmail}</p>
 
               <div className="space-y-6">
                 <div>

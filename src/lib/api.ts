@@ -472,28 +472,22 @@ export const api = {
 };
 
 export const authApi = {
-  requestOtp: async (phone: string) => {
-    // Check if phone starts with +91, if not add it (backend might expect full format)
-    // The modal sends full format: +91XXXXXXXXXX
+  requestOtp: async (email: string) => {
     const res = await fetch(`${BASE_URL}/auth/request-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ email }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to request OTP');
-    return data;
+    return handleResponse(res, 'Failed to request OTP');
   },
 
-  verifyOtp: async (phone: string, otp: string) => {
+  verifyOtp: async (email: string, otp: string) => {
     const res = await fetch(`${BASE_URL}/auth/verify-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, otp }),
+      body: JSON.stringify({ email, otp }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to verify OTP');
-    return data;
+    return handleResponse(res, 'Failed to verify OTP');
   },
 
   completeRegistration: async (tempToken: string, userData: { title?: string, fullName: string, email: string }) => {
@@ -658,6 +652,15 @@ export const usersApi = {
     return handleResponse(res, 'Failed to fetch user profile');
   },
 
+  updateMe: async (id: number | string, data: any) => {
+    const res = await fetch(`${BASE_URL}/users/${id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res, 'Failed to update user profile');
+  },
+
   getAddresses: async () => {
     const res = await fetch(`${BASE_URL}/users/me/addresses`, {
       headers: getAuthHeaders(),
@@ -728,25 +731,38 @@ export const usersApi = {
 
 // --- ORDERS API ---
 export const ordersApi = {
-  placeOrder: async (orderData: any) => {
+  placeOrder: async (data: any, idempotencyKey?: string) => {
+    const headers: any = { 'Content-Type': 'application/json', ...getAuthHeaders() };
+    if (idempotencyKey) {
+      headers['X-Idempotency-Key'] = idempotencyKey;
+    }
     const res = await fetch(`${BASE_URL}/orders`, {
       method: 'POST',
-      headers: getAuthHeaders(),
-      body: JSON.stringify(orderData),
+      headers,
+      body: JSON.stringify(data),
     });
     return handleResponse(res, 'Failed to place order');
   },
 
-  verifyPayment: async (paymentData: { order_id: string | number, razorpay_order_id: string, razorpay_payment_id: string, razorpay_signature: string }) => {
+  verifyPayment: async (data: { order_id: string | number, razorpay_order_id: string, razorpay_payment_id: string, razorpay_signature: string }) => {
     const res = await fetch(`${BASE_URL}/orders/verify-payment`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify(paymentData),
+      body: JSON.stringify(data),
     });
     return handleResponse(res, 'Failed to verify payment');
   },
 
-  getOrders: async () => {
+  reportPaymentFailed: async (orderId: string | number, reason: string = "User cancelled or payment failed") => {
+    const res = await fetch(`${BASE_URL}/orders/${orderId}/payment-failed`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ reason }),
+    });
+    return handleResponse(res, 'Failed to report payment failure');
+  },
+
+  getMyOrders: async () => {
     const res = await fetch(`${BASE_URL}/orders`, {
       headers: getAuthHeaders(),
       cache: 'no-store'

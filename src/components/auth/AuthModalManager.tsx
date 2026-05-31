@@ -27,7 +27,7 @@ function AuthModalManagerInner() {
     }
   }, [currentModal, lenis]);
 
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [tempToken, setTempToken] = useState('');
   const [notification, setNotification] = useState<{
     message: string;
@@ -97,8 +97,8 @@ function AuthModalManagerInner() {
     };
   }, [handleOpenAuth]);
 
-  const handleOtpSent = (phoneNumber: string) => {
-    setPhone(phoneNumber);
+  const handleOtpSent = (emailAddress: string) => {
+    setEmail(emailAddress);
     setCurrentModal('otp');
   };
 
@@ -115,7 +115,7 @@ function AuthModalManagerInner() {
         email_verified: data.user.email_verified || false,
       });
       setCurrentModal(null);
-      setPhone('');
+      setEmail('');
       setTempToken('');
     } else if (!data.registered && data.tempToken) {
       // New user, show complete registration
@@ -126,13 +126,13 @@ function AuthModalManagerInner() {
 
   const handleRegistrationComplete = () => {
     setCurrentModal(null);
-    setPhone('');
+    setEmail('');
     setTempToken('');
   };
 
   const handleClose = () => {
     setCurrentModal(null);
-    setPhone('');
+    setEmail('');
     setTempToken('');
   };
 
@@ -151,14 +151,14 @@ function AuthModalManagerInner() {
       <OtpModal
         isOpen={currentModal === 'otp'}
         onClose={handleClose}
-        phone={phone}
+        email={email}
         onOtpVerified={handleOtpVerified}
       />
       <CompleteRegistrationModal
         isOpen={currentModal === 'complete'}
         onClose={handleClose}
         tempToken={tempToken}
-        phone={phone}
+        email={email}
         onComplete={handleRegistrationComplete}
       />
       <Notification

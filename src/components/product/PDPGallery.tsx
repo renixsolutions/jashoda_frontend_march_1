@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
-import { Star, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Play, X, Maximize2 } from "lucide-react";
 
 export default function PDPGallery({
     images,
@@ -25,6 +25,7 @@ export default function PDPGallery({
 
     const [current, setCurrent] = useState(0);
     const [playVideo, setPlayVideo] = useState(false);
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
     // If originalTotal is 1, we don't need any complex slideshow logic
     const isSingle = originalTotal === 1;
@@ -174,9 +175,11 @@ export default function PDPGallery({
                                     if (!isSingle && !isCenter) {
                                         setPlayVideo(false);
                                         setCurrent(idx);
+                                    } else if (isCenter && !isVideo) {
+                                        setIsLightboxOpen(true);
                                     }
                                 }}
-                                className={!isSingle && !isCenter ? "cursor-pointer" : ""}
+                                className={!isSingle && !isCenter ? "cursor-pointer" : isCenter && !isVideo ? "cursor-zoom-in" : ""}
                             >
                                 {/* Slide card — inline styles for border-radius to work with 3D transform */}
                                 <div style={{
@@ -192,41 +195,63 @@ export default function PDPGallery({
                                     background: "#ffffff",
                                 }}>
                                     {isVideo ? (
-                                        playVideo && isCenter ? (
+                                        <div className="relative w-full h-full bg-gray-900 group">
+                                            {/* Background video to show the first frame */}
                                             <video
-                                                src={videoUrl}
-                                                controls
-                                                autoPlay
-                                                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                                src={`${videoUrl}#t=0.001`}
+                                                preload="metadata"
+                                                playsInline
+                                                muted
+                                                style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }}
                                             />
-                                        ) : (
-                                            <div style={{
-                                                width: "100%", height: "100%",
-                                                display: "flex", flexDirection: "column",
-                                                alignItems: "center", justifyContent: "center", gap: "16px"
-                                            }}>
-                                                {isCenter && (
-                                                    <button
-                                                        onClick={() => setPlayVideo(true)}
-                                                        className="flex flex-col items-center gap-3 cursor-pointer group"
-                                                    >
-                                                        <div className="w-16 h-16 rounded-full bg-white/20 border border-white/30 flex items-center justify-center group-hover:bg-white/30 transition-all">
-                                                            <Play className="w-7 h-7 text-white fill-white ml-1" />
+                                            
+                                            {playVideo && isCenter ? (
+                                                <video
+                                                    src={videoUrl}
+                                                    controls
+                                                    autoPlay
+                                                    playsInline
+                                                    style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0, zIndex: 10 }}
+                                                />
+                                            ) : (
+                                                <div 
+                                                    className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+                                                    onClick={(e) => {
+                                                        if (isCenter) {
+                                                            e.stopPropagation();
+                                                            setPlayVideo(true);
+                                                        }
+                                                    }}
+                                                >
+                                                    {isCenter && (
+                                                        <div className="flex flex-col items-center gap-3 cursor-pointer">
+                                                            <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center group-hover:bg-white/30 transition-all shadow-lg">
+                                                                <Play className="w-7 h-7 text-white fill-white ml-1 drop-shadow-md" />
+                                                            </div>
+                                                            <span className="text-white/90 text-xs tracking-widest uppercase font-medium drop-shadow-md">Play Video</span>
                                                         </div>
-                                                        <span className="text-white/60 text-xs tracking-widest uppercase font-light">Play Video</span>
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
                                     ) : (
-                                        <Image
-                                            src={slide as string}
-                                            alt={`Product image ${idx + 1}`}
-                                            fill
-                                            className="object-cover"
-                                            unoptimized={(slide as string).startsWith("http")}
-                                            priority={idx === 0}
-                                        />
+                                        <div className="relative w-full h-full group">
+                                            <Image
+                                                src={slide as string}
+                                                alt={`Product image ${idx + 1}`}
+                                                fill
+                                                className="object-cover"
+                                                unoptimized={(slide as string).startsWith("http")}
+                                                priority={idx === 0}
+                                            />
+                                            {isCenter && (
+                                                <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                                                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-lg">
+                                                        <Maximize2 className="w-5 h-5 text-gray-800" />
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
                                     )}
                                 </div>
                             </div>
@@ -265,6 +290,33 @@ export default function PDPGallery({
                     </div>
                 )}
             </div>
+
+            {/* Fullscreen Lightbox Modal */}
+            {isLightboxOpen && (
+                <div 
+                    className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out animate-in fade-in duration-200"
+                    onClick={() => setIsLightboxOpen(false)}
+                >
+                    <button 
+                        onClick={() => setIsLightboxOpen(false)}
+                        className="absolute top-6 right-6 text-white hover:text-gray-300 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 transition-all flex items-center justify-center cursor-pointer z-[10000]"
+                        aria-label="Close lightbox"
+                    >
+                        <X className="w-6 h-6" />
+                    </button>
+                    
+                    <div 
+                        className="relative max-w-5xl max-h-[90vh] w-full h-full flex items-center justify-center animate-in zoom-in-95 duration-200"
+                        onClick={(e) => e.stopPropagation()} // Prevent closing when clicking the image
+                    >
+                        <img
+                            src={allSlides[current]}
+                            alt="Product detail fullscreen view"
+                            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl select-none"
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

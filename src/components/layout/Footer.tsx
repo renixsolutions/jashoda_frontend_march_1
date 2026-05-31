@@ -166,7 +166,7 @@ export default function Footer() {
                             <li><Link href="/privacy-policy" className="hover:text-rose-gold transition-colors">Privacy Policy</Link></li>
                             <li><Link href="/return-and-refund-policy" className="hover:text-rose-gold transition-colors">Return & Refund Policy</Link></li>
                             <li><Link href="#" className="hover:text-rose-gold transition-colors">Care Guide</Link></li>
-                            <li><Link href="#" className="hover:text-rose-gold transition-colors">FAQ</Link></li>
+                            <li><Link href="/faq" className="hover:text-rose-gold transition-colors">FAQ</Link></li>
                             <li><Link href="/terms-and-conditions" className="hover:text-rose-gold transition-colors">Terms & Conditions</Link></li>
                             <li><Link href="#" className="hover:text-rose-gold transition-colors">Store Locator</Link></li>
                         </ul>
